@@ -8,7 +8,7 @@ import { LANGS, t } from "@/lib/i18n";
 import { saveToLibrary } from "@/lib/library";
 import { prefetchStoryVoice, DEFAULT_VOICE } from "@/hooks/useStoryVoice";
 import { Sparkle, Comic as ComicIcon, Check } from "./Icons";
-import { canGenerate, recordGeneration, initUnlock, checkServerUnlock, isStoreApp } from "@/lib/demo";
+import { canGenerate, recordGeneration, initUnlock, checkServerUnlock, isStoreApp, isPaid } from "@/lib/demo";
 import { getFamilyCode } from "@/lib/library";
 import { isNameClean } from "@/lib/nameFilter";
 import { trackEvent } from "@/lib/analytics";
@@ -125,7 +125,8 @@ export default function StoryGenerator({ format, lang, onLangChange, onBack, onH
   const [demoBlocked, setDemoBlocked] = useState(false);
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState("");
-  const [plan, setPlan] = useState<"year" | "month">("year");
+  const [planState, setPlan] = useState<"year" | "month">("year");
+  const plan = planState;
   const [subPrices, setSubPrices] = useState<{ month: number; year: number; currency: string } | null>(null);
   // Inside the Play app with Play Billing: the paywall pays through Google.
   const [playOk, setPlayOk] = useState(false);
@@ -159,7 +160,8 @@ export default function StoryGenerator({ format, lang, onLangChange, onBack, onH
     }
   };
 
-  const startCheckout = async () => {
+  const startCheckout = async (planArg?: "year" | "month") => {
+    const plan = planArg ?? planState;
     trackEvent("begin_checkout", { plan, currency: "EUR", value: plan === "year" ? 39.99 : 4.99 });
     setPaying(true);
     setPayError("");
@@ -388,7 +390,17 @@ export default function StoryGenerator({ format, lang, onLangChange, onBack, onH
   }
 
   if (storyData) {
-    return <StoryDisplay story={storyData} lang={lang} onBack={() => { setStoryData(null); setStep(1); }} onHome={onBack} />;
+    // Offer under "The End" for families without a subscription. In the Play
+    // app only when Google Play Billing works there (Play forbids other payments).
+    const p = subPrices ?? { month: 4.99, year: 39.99, currency: "eur" };
+    const offer = !isPaid() && (!isStoreApp() || playOk) ? {
+      month: money(p.month, p.currency),
+      year: money(p.year, p.currency),
+      yearMonthly: money(Math.floor((p.year / 12) * 100) / 100, p.currency),
+      paying, error: payError,
+      onStart: (pl: "year" | "month") => { setPlan(pl); startCheckout(pl); },
+    } : undefined;
+    return <StoryDisplay story={storyData} lang={lang} offer={offer} onBack={() => { setStoryData(null); setStep(1); }} onHome={onBack} />;
   }
 
   if (demoBlocked) {
@@ -421,7 +433,7 @@ export default function StoryGenerator({ format, lang, onLangChange, onBack, onH
               <span style={{ fontSize: 14, color: "#e4d8ff" }}>{t(lang, "monthNote")}</span>
             </button>
             <p style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.6, color: "#e4d8ff" }}>{t(lang, "planIncludes")}</p>
-            <button className="cta" onClick={startCheckout} disabled={paying} style={{ marginTop: 8 }}>
+            <button className="cta" onClick={() => startCheckout()} disabled={paying} style={{ marginTop: 8 }}>
               <Sparkle size={18} /> {paying ? "…" : t(lang, "trialCta")}
             </button>
             <p style={{ margin: 0, fontSize: 13, color: "#e4d8ff", textAlign: "center" }}>{t(lang, "trialNote")}</p>

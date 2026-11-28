@@ -583,3 +583,21 @@ svg { background: transparent; }
 .consent-btns { display: flex; gap: 10px; }
 .consent-btns button { flex: 1; height: 44px; border-radius: 12px; font: inherit; font-weight: 800; cursor: pointer;
   background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+
+/* ============ Offer under "The End" (variant A, 28.11.2026) ============ */
+.offer { margin-top:18px;padding:22px 20px 18px;border-radius:var(--radius-xl);text-align:left;color:#fff;
+  background:linear-gradient(160deg,#1A0533 0%,#3B1A6B 60%,#6B35B8 100%);box-shadow:var(--shadow-card); }
+.offer-eyebrow { display:block;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ak-gold); }
+.offer h3 { font-size:21px;line-height:1.25;margin:6px 0 12px;font-weight:800;letter-spacing:-0.01em; }
+.offer ul { list-style:none;padding:0;margin:0 0 16px;display:flex;flex-direction:column;gap:8px; }
+.offer li { display:flex;gap:10px;font-size:14.5px;line-height:1.4;color:#efe7ff; }
+.offer li > span { color:var(--ak-gold);flex:0 0 auto;padding-top:2px; }
+.offer-price { display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px; }
+.offer-price .big { font-size:28px;font-weight:800; }
+.offer-price .per { font-size:14px;color:#e4d8ff; }
+.offer-badge { align-self:center;padding:3px 9px;border-radius:10px;background:var(--ak-gold);color:#2a1052;font-size:11.5px;font-weight:800; }
+.offer-sub { font-size:13px;color:#cbbcf2;margin:4px 0 14px;line-height:1.5; }
+.offer-month { background:none;border:none;padding:0;font:inherit;color:#cbbcf2;text-decoration:underline;text-underline-offset:3px;cursor:pointer; }
+.offer-note { font-size:12.5px;color:#cbbcf2;text-align:center;margin:10px 0 0;line-height:1.45; }
+.offer-note a { color:var(--ak-gold); }
+.offer-err { font-size:13px;color:#ff9a9a;margin:8px 0 0;text-align:center; }

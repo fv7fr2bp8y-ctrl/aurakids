@@ -1,17 +1,92 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import type { StoryData } from "./StoryGenerator";
 import { useStoryVoice, DEFAULT_VOICE } from "@/hooks/useStoryVoice";
 import { t } from "@/lib/i18n";
 import { Sparkle } from "./Icons";
+import { trackEvent } from "@/lib/analytics";
 
 interface StoryDisplayProps {
   story: StoryData;
   lang?: string;
   onBack: () => void;
   onHome: () => void;
+  // Shown under "The End" to families without a subscription (variant A,
+  // chosen by Spas 28.11.2026). Paying goes through the generator's checkout.
+  offer?: StoryOffer;
+}
+
+export interface StoryOffer {
+  month: string;      // formatted, e.g. "4,99 €"
+  year: string;       // "39,99 €"
+  yearMonthly: string; // "3,33 €"
+  paying: boolean;
+  error: string;
+  onStart: (plan: "year" | "month") => void;
+}
+
+// Counts offer views and button presses in the server logs (no names, no
+// addresses), so they can be counted even while the database is down.
+function sendEvent(e: "offer_view" | "offer_click", plan?: string) {
+  try {
+    const body = JSON.stringify({ e, plan });
+    if (navigator.sendBeacon) navigator.sendBeacon("/api/ev", new Blob([body], { type: "application/json" }));
+    else fetch("/api/ev", { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => {});
+  } catch { /* never break the story */ }
+}
+
+function OfferCard({ offer, name, lang }: { offer: StoryOffer; name: string; lang: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((x) => x.isIntersecting)) {
+        sendEvent("offer_view");
+        trackEvent("offer_view");
+        io.disconnect();
+      }
+    }, { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const start = (plan: "year" | "month") => {
+    sendEvent("offer_click", plan);
+    trackEvent("offer_click", { plan });
+    offer.onStart(plan);
+  };
+  return (
+    <div className="offer" ref={ref}>
+      <span className="offer-eyebrow">{t(lang, "offerEyebrow")}</span>
+      <h3>{t(lang, "offerTitle").replace("{name}", name)}</h3>
+      <ul>
+        {(["offerB1", "offerB2", "offerB3", "offerB4"] as const).map((k) => (
+          <li key={k}><span aria-hidden="true"><Sparkle size={14} /></span>{t(lang, k)}</li>
+        ))}
+      </ul>
+      <div className="offer-price">
+        <span className="big">{offer.yearMonthly}</span>
+        <span className="per">{t(lang, "perMonth")}</span>
+        <span className="offer-badge">{t(lang, "yearBadge")}</span>
+      </div>
+      <p className="offer-sub">
+        {t(lang, "offerOnceYear").replace("{y}", offer.year)}
+        <br />
+        <button type="button" className="offer-month" onClick={() => start("month")} disabled={offer.paying}>
+          {t(lang, "offerOrMonth").replace("{m}", offer.month)}
+        </button>
+      </p>
+      <button type="button" className="cta" onClick={() => start("year")} disabled={offer.paying}>
+        {offer.paying ? "…" : t(lang, "trialCta")}
+      </button>
+      <p className="offer-note">
+        {t(lang, "offerNote")} <a href="/usloviya">{t(lang, "terms")}</a>
+      </p>
+      {offer.error && <p className="offer-err">{offer.error}</p>}
+    </div>
+  );
 }
 
 function useIllustration(prompt: string | undefined) {
@@ -49,7 +124,7 @@ const VOICES = [
   { id: "Puck", name: "Тео", desc: "Закачлив" },
 ];
 
-export default function StoryDisplay({ story, lang: langProp, onBack, onHome }: StoryDisplayProps) {
+export default function StoryDisplay({ story, lang: langProp, onBack, onHome, offer }: StoryDisplayProps) {
   const lang = langProp || story.language || "bg";
   const [voice, setVoice] = useState(DEFAULT_VOICE);
   const [voiceMenu, setVoiceMenu] = useState(false);
@@ -195,6 +270,7 @@ export default function StoryDisplay({ story, lang: langProp, onBack, onHome }: 
           <p>{t(lang, "endText")} {story.childName}.</p>
           <button className="cta" onClick={onBack}><Sparkle size={18} /> {t(lang, "newStoryBtn")}</button>
         </div>
+        {offer && <OfferCard offer={offer} name={story.childName} lang={lang} />}
       </div>
 
       {/* Voice player (variant B): a floating card with what is played and
