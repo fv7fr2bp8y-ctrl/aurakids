@@ -79,9 +79,18 @@ export type QuotaResult =
   | { ok: true; paid: boolean; refund: () => Promise<void> }
   | { ok: false; paid: boolean; scope: "free" | "paid" | "busy" };
 
+// One filled-in form in the app (29.11.2026). The app orders the story ahead
+// while the parent is still on the form; if they then finish the name or change
+// the age, a second order follows. Without this, the first one used up the free
+// story and the parent saw "limit reached" without ever seeing a story.
+// Now a form counts once: up to DRAFT_MAX orders per form, only the first one
+// is taken from the daily limits.
+const DRAFT = /^[a-f0-9]{16,40}$/;
+const DRAFT_MAX = 3;
+
 // Reserve one unit of `kind`. Call right before the paid provider call; call
 // refund() if generation fails so the user isn't charged a unit for nothing.
-export async function takeQuota(req: NextRequest, kind: QuotaKind): Promise<QuotaResult> {
+export async function takeQuota(req: NextRequest, kind: QuotaKind, draft?: string): Promise<QuotaResult> {
   const sb = getSupabase();
   // Without storage we can't count. Fail closed for the expensive kinds.
   if (!sb) return kind === "comic" || kind === "story" ? { ok: false, paid: false, scope: "busy" } : { ok: true, paid: false, refund: async () => {} };
@@ -106,18 +115,32 @@ export async function takeQuota(req: NextRequest, kind: QuotaKind): Promise<Quot
         { path: `limits/${day}/global-free-${kind}.json`, limit: GLOBAL_FREE[kind], scope: "busy" },
       ];
 
+  // A later order from the same form: allowed without touching the daily
+  // limits, up to DRAFT_MAX orders for the form in all.
+  const draftPath = draft && DRAFT.test(draft) ? `limits/${day}/draft-${draft}.json` : "";
+  if (draftPath) {
+    const used = await readCount(sb, draftPath);
+    if (used >= DRAFT_MAX) return { ok: false, paid, scope: paid ? "paid" : "free" };
+    if (used > 0) {
+      await writeCount(sb, draftPath, used + 1);
+      return { ok: true, paid, refund: async () => writeCount(sb, draftPath, (await readCount(sb, draftPath)) - 1) };
+    }
+  }
+
   const counts = await Promise.all(checks.map((c) => readCount(sb, c.path)));
   for (let i = 0; i < checks.length; i++) {
     if (counts[i] >= checks[i].limit) return { ok: false, paid, scope: checks[i].scope };
   }
   await Promise.all(checks.map((c, i) => writeCount(sb, c.path, counts[i] + 1)));
+  if (draftPath) await writeCount(sb, draftPath, 1);
 
   return {
     ok: true,
     paid,
     refund: async () => {
-      const now = await Promise.all(checks.map((c) => readCount(sb, c.path)));
-      await Promise.all(checks.map((c, i) => writeCount(sb, c.path, now[i] - 1)));
+      const all = draftPath ? [...checks.map((c) => c.path), draftPath] : checks.map((c) => c.path);
+      const now = await Promise.all(all.map((p) => readCount(sb, p)));
+      await Promise.all(all.map((p, i) => writeCount(sb, p, now[i] - 1)));
     },
   };
 }

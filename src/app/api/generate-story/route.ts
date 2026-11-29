@@ -63,13 +63,13 @@ export async function POST(req: NextRequest) {
   if (denied) return denied;
   let refund: (() => Promise<void>) | null = null;
   try {
-    const { childName, theme, themeName, age, language } = await req.json();
+    const { childName, theme, themeName, age, language, draft } = await req.json();
 
     if (!childName || !theme || !age) {
       return NextResponse.json({ error: "Липсват данни" }, { status: 400 });
     }
 
-    const quota = await takeQuota(req, "story");
+    const quota = await takeQuota(req, "story", typeof draft === "string" ? draft : undefined);
     if (!quota.ok) return quotaDenied(quota);
     refund = quota.refund;
 

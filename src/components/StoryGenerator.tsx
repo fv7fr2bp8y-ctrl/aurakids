@@ -195,6 +195,18 @@ export default function StoryGenerator({ format, lang, onLangChange, onBack, onH
 
   const prefetchRef = useRef<Promise<Record<string, unknown>> | null>(null);
   const prefetchKeyRef = useRef<string>("");
+  // One id per filled-in form: the server counts the free story once per form,
+  // so a prefetch for a half-typed name doesn't use it up. A new id after each
+  // finished story, so the next story counts again.
+  const draftRef = useRef<string>("");
+  const draftId = () => {
+    if (!draftRef.current) {
+      const b = new Uint8Array(12);
+      crypto.getRandomValues(b);
+      draftRef.current = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+    }
+    return draftRef.current;
+  };
 
   const yrs = t(lang, "yrs");
   const AGES = [`3–4 ${yrs}`, `5–6 ${yrs}`, `7–8 ${yrs}`, `9–10 ${yrs}`, `11–12 ${yrs}`, `13+ ${yrs}`];
@@ -229,6 +241,7 @@ export default function StoryGenerator({ format, lang, onLangChange, onBack, onH
           themeName: activeTheme?.label,
           age: selectedAge,
           language: lang,
+          draft: draftId(),
         }),
       }).then((r) => r.json());
     }, 600);
@@ -341,6 +354,7 @@ export default function StoryGenerator({ format, lang, onLangChange, onBack, onH
             themeName: activeTheme?.label || selectedTheme,
             age: selectedAge,
             language: lang,
+            draft: draftId(),
           }),
         });
         if (!res.ok && res.status !== 429) throw new Error("fail");
@@ -375,6 +389,7 @@ export default function StoryGenerator({ format, lang, onLangChange, onBack, onH
         saveToLibrary({ type: "story", title: storyResult.title, childName: storyResult.childName, lang, cover, data: storyResult });
       });
       recordGeneration("story");
+      draftRef.current = "";
       setStoryData(storyResult);
       onEvent?.("story");
       trackEvent("story_ready", { theme: String(selectedTheme) });
