@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSupabase } from "@/lib/supabase";
+import { dataGet, dataPut } from "@/lib/blobStore";
 import OpenAI from "openai";
 import { requireAdmin } from "@/lib/adminAuth";
 
@@ -49,17 +49,13 @@ export async function GET(req: NextRequest) {
     checks.elevenlabs = "SKIP — no ELEVENLABS_API_KEY";
   }
 
-  // Test Supabase
+  // Test storage (Vercel Blob since 29.11.2026)
   try {
-    const sb = getSupabase();
-    if (!sb) {
-      checks.supabase = "FAILED — client is null";
-    } else {
-      const { error } = await sb.storage.from("story-images").list("", { limit: 1 });
-      checks.supabase = error ? `FAILED — ${error.message}` : "OK";
-    }
+    const ok = await dataPut("debug/ping.json", JSON.stringify({ at: new Date().toISOString() }));
+    const back = ok ? await dataGet("debug/ping.json") : null;
+    checks.storage = ok && back ? "OK" : "FAILED — Blob write/read";
   } catch (e: unknown) {
-    checks.supabase = `EXCEPTION — ${e instanceof Error ? e.message : String(e)}`;
+    checks.storage = `EXCEPTION — ${e instanceof Error ? e.message : String(e)}`;
   }
 
   // Test OpenAI image generation

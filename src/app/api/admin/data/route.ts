@@ -1,27 +1,31 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSupabase } from "@/lib/supabase";
+import { list } from "@vercel/blob";
+import { dataGet, dataList } from "@/lib/blobStore";
 
+// Admin overview: cached stories, pictures and voice files (Vercel Blob since
+// 29.11.2026).
 export async function GET(req: NextRequest) {
   const key = req.nextUrl.searchParams.get("key");
   if (!key || key !== process.env.ADMIN_KEY) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  const storeId = process.env.BLOB_STORE_ID;
+  if (!storeId) return NextResponse.json({ error: "No media store" }, { status: 503 });
 
-  const sb = getSupabase();
-  if (!sb) return NextResponse.json({ error: "No Supabase" }, { status: 503 });
-
-  const [storiesRes, imagesRes, audioRes] = await Promise.all([
-    sb.from("stories").select("*").order("created_at", { ascending: false }),
-    sb.storage.from("story-images").list("", { limit: 200, sortBy: { column: "created_at", order: "desc" } }),
-    sb.storage.from("story-audio").list("", { limit: 200, sortBy: { column: "created_at", order: "desc" } }),
+  const [names, imagesRes, audioRes] = await Promise.all([
+    dataList("stories"),
+    list({ prefix: "images/", limit: 200, storeId }),
+    list({ prefix: "audio/", limit: 200, storeId }),
   ]);
+  const stories = (await Promise.all(names.slice(0, 200).map(async (n) => {
+    const s = await dataGet(`stories/${n}`);
+    try { return s ? { cache_key: n.replace(/\.json$/, ""), ...JSON.parse(s) } : null; } catch { return null; }
+  }))).filter(Boolean);
 
-  const imageBase = `${process.env.SUPABASE_URL}/storage/v1/object/public/story-images/`;
-  const audioBase = `${process.env.SUPABASE_URL}/storage/v1/object/public/story-audio/`;
-
+  const byDate = <T extends { uploadedAt: Date }>(a: T, b: T) => +b.uploadedAt - +a.uploadedAt;
   return NextResponse.json({
-    stories: storiesRes.data ?? [],
-    images: (imagesRes.data ?? []).map((f) => ({ name: f.name, url: imageBase + f.name, size: f.metadata?.size })),
-    audio: (audioRes.data ?? []).map((f) => ({ name: f.name, url: audioBase + f.name, size: f.metadata?.size })),
+    stories,
+    images: imagesRes.blobs.sort(byDate).map((f) => ({ name: f.pathname.slice(7), url: f.url, size: f.size })),
+    audio: audioRes.blobs.sort(byDate).map((f) => ({ name: f.pathname.slice(6), url: f.url, size: f.size })),
   });
 }

@@ -67,17 +67,25 @@ function fileName(text: string, voice: string, provider: string, ext: string) {
   return createHash("sha1").update(`${provider}|${voice}|${text}`).digest("hex") + "." + ext;
 }
 
-function pcmToWav(pcm: Uint8Array, rate: number): ArrayBuffer {
-  const buf = new ArrayBuffer(44 + pcm.length);
-  const dv = new DataView(buf);
-  const w = (o: number, s: string) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
-  w(0, "RIFF"); dv.setUint32(4, 36 + pcm.length, true); w(8, "WAVE"); w(12, "fmt ");
-  dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
-  dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true);
-  dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
-  w(36, "data"); dv.setUint32(40, pcm.length, true);
-  new Uint8Array(buf, 44).set(pcm);
-  return buf;
+// Gemini sends raw 16-bit mono PCM. It is kept as MP3 (64 kbps, about ten
+// times smaller than the WAV it used to be stored as, 29.11.2026).
+async function pcmToMp3(pcm: Uint8Array, rate: number): Promise<ArrayBuffer> {
+  const { Mp3Encoder } = await import("@breezystack/lamejs");
+  const samples = new Int16Array(pcm.buffer, pcm.byteOffset, Math.floor(pcm.byteLength / 2));
+  const enc = new Mp3Encoder(1, rate, 64);
+  const parts: Uint8Array[] = [];
+  const BLOCK = 1152 * 20;
+  for (let i = 0; i < samples.length; i += BLOCK) {
+    const out = enc.encodeBuffer(samples.subarray(i, i + BLOCK));
+    if (out.length) parts.push(new Uint8Array(out));
+  }
+  const tail = enc.flush();
+  if (tail.length) parts.push(new Uint8Array(tail));
+  const total = parts.reduce((n, p) => n + p.length, 0);
+  const mp3 = new Uint8Array(total);
+  let off = 0;
+  for (const p of parts) { mp3.set(p, off); off += p.length; }
+  return mp3.buffer;
 }
 
 async function callElevenLabs(text: string, key: string, voiceId: string): Promise<ArrayBuffer | null> {
@@ -230,16 +238,16 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "TTS не е конфигуриран" }, { status: 503 });
   }
   const gVoice = GEMINI_VOICES.has(voice) ? voice : GEMINI_DEFAULT_VOICE;
-  const fn = fileName(trimmed, gVoice, "gemini", "wav");
+  const fn = fileName(trimmed, gVoice, "gemini", "mp3");
 
   const cachedUrl = await getCachedAudio(fn);
   if (cachedUrl) {
-    const wavBuffer = await (await fetch(cachedUrl)).arrayBuffer();
-    return new NextResponse(wavBuffer, { headers: { "Content-Type": "audio/wav", "Cache-Control": "public, max-age=86400" } });
+    const mp3Buffer = await (await fetch(cachedUrl)).arrayBuffer();
+    return new NextResponse(mp3Buffer, { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=86400" } });
   }
 
   // The Gemini preview TTS chokes on long input (returns no audio), so read the
-  // story in sentence-sized chunks and stitch the PCM into one WAV.
+  // story in sentence-sized chunks and stitch the PCM into one MP3.
   const q = await reserve();
   if (!q.ok) return quotaDenied(q);
   if (!charged && group && part === 0) await writeGroup(group, { el: false });
@@ -271,10 +279,10 @@ export async function POST(req: NextRequest) {
   const pcm = new Uint8Array(total);
   let off = 0;
   for (const p of pcmParts) { pcm.set(p, off); off += p.length; }
-  const wav = pcmToWav(pcm, rate);
-  await saveAudioToStorage(fn, wav);
+  const mp3 = await pcmToMp3(pcm, rate);
+  await saveAudioToStorage(fn, mp3);
 
-  return new NextResponse(wav, { headers: { "Content-Type": "audio/wav", "Cache-Control": "public, max-age=86400" } });
+  return new NextResponse(mp3, { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=86400" } });
 }
 
 // Split between paragraphs (then sentences) into pieces of at most maxLen.
