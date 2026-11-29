@@ -7,6 +7,7 @@ import { useStoryVoice, DEFAULT_VOICE } from "@/hooks/useStoryVoice";
 import { t } from "@/lib/i18n";
 import { Sparkle } from "./Icons";
 import { trackEvent } from "@/lib/analytics";
+import { GoogleButton, useAccount, useSignInAvailable } from "./GoogleSignIn";
 
 interface StoryDisplayProps {
   story: StoryData;
@@ -126,6 +127,9 @@ const VOICES = [
 
 export default function StoryDisplay({ story, lang: langProp, onBack, onHome, offer }: StoryDisplayProps) {
   const lang = langProp || story.language || "bg";
+  const account = useAccount();
+  const canSignIn = useSignInAvailable();
+  const [justSaved, setJustSaved] = useState(false);
   const [voice, setVoice] = useState(DEFAULT_VOICE);
   const [voiceMenu, setVoiceMenu] = useState(false);
   const fullStoryText = story.voiceText || `${story.title}.\n\n${story.story}`;
@@ -269,6 +273,16 @@ export default function StoryDisplay({ story, lang: langProp, onBack, onHome, of
           <h4>{t(lang, "theEnd")}</h4>
           <p>{t(lang, "endText")} {story.childName}.</p>
           <button className="cta" onClick={onBack}><Sparkle size={18} /> {t(lang, "newStoryBtn")}</button>
+          {/* Variant C (29.11.2026): offer to keep the story on every device. */}
+          {!canSignIn ? null : !account ? (
+            <div className="gsi-save">
+              <b>{t(lang, "gSaveTitle").replace("{name}", story.childName)}</b>
+              <span>{t(lang, "gSaveText")}</span>
+              <GoogleButton lang={lang} onSignedIn={() => setJustSaved(true)} />
+            </div>
+          ) : justSaved ? (
+            <p className="gsi-saved">✓ {t(lang, "gSaved")}</p>
+          ) : null}
         </div>
         {offer && <OfferCard offer={offer} name={story.childName} lang={lang} />}
       </div>

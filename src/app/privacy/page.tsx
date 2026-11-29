@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
 };
 
-const UPDATED = "23 ноември 2026";
+const UPDATED = "29 ноември 2026";
 
 export default function PrivacyPage() {
   return (
@@ -24,14 +24,15 @@ export default function PrivacyPage() {
       <Section title="Какви данни събираме">
         <ul style={ulStyle}>
           <li><b>Въведеното от теб</b> за създаване на история: име на детето, възраст (диапазон), избран свят/стил и език. Използва се само за да генерираме приказката или комикса.</li>
-          <li><b>Създаденото съдържание</b> (текст, илюстрации, глас) се пази, за да можеш да го отваряш пак. Пази се локално на устройството и в облак, свързан с анонимен „семеен код" — без имейл или акаунт.</li>
+          <li><b>Създаденото съдържание</b> (текст, илюстрации, глас) се пази, за да можеш да го отваряш пак. Пази се локално на устройството и в облак, свързан с „семеен код".</li>
+          <li><b>Вход с Google (по желание)</b>: ако избереш „Продължи с Google“, пазим имейла, името и номера на профила ти в Google, за да свържем библиотеката и абонамента ти с него. Не получаваме паролата ти и нямаме достъп до друго в профила.</li>
           <li><b>Технически данни</b>: стандартни логове на сървъра (напр. при грешка) и общи бройки за посещенията на страниците, без лични данни.</li>
         </ul>
       </Section>
 
       <Section title="Не събираме излишни лични данни">
-        Не изискваме регистрация, имейл или парола. „Семейният код" е случаен низ, който
-        стои на твоето устройство; всеки с този код вижда съответната библиотека.
+        Не изискваме регистрация, имейл или парола. Входът с Google е по желание.
+        „Семейният код" е случаен низ, който стои на твоето устройство; всеки с този код вижда съответната библиотека.
         Не продаваме данни. Името на детето и създадените истории никога не се изпращат към рекламни услуги.
       </Section>
 
@@ -53,8 +54,8 @@ export default function PrivacyPage() {
 
       <Section title="Доставчици, които обработват съдържание">
         За да генерираме историите използваме доставчици на изкуствен интелект и хостинг:
-        Anthropic (текст), OpenAI и Google (илюстрации и глас), Supabase (съхранение),
-        Vercel (хостинг). Изпратеният към тях текст е този, нужен за създаване на историята.
+        Anthropic (текст), OpenAI и Google (илюстрации и глас), Google (вход с Google),
+        Vercel (хостинг и съхранение). Изпратеният към тях текст е този, нужен за създаване на историята.
       </Section>
 
       <Section title="Съхранение и изтриване">
@@ -74,7 +75,7 @@ export default function PrivacyPage() {
       <hr style={{ border: "none", borderTop: "1px solid rgba(255,255,255,0.12)", margin: "40px 0" }} />
 
       <h2 style={{ fontSize: 22, fontWeight: 800, color: "#fff", marginBottom: 8 }}>Privacy Policy (English)</h2>
-      <p style={{ fontSize: 13, color: "rgba(237,231,246,0.6)", marginBottom: 20 }}>Last updated: November 23, 2026</p>
+      <p style={{ fontSize: 13, color: "rgba(237,231,246,0.6)", marginBottom: 20 }}>Last updated: November 29, 2026</p>
       <Section title="Who we are">
         AuraKids creates personalised children&apos;s stories and comics. This policy covers the
         AuraKids Stories and AuraKids Comics apps and the aurakids.fun website.
@@ -82,7 +83,8 @@ export default function PrivacyPage() {
       <Section title="What we collect">
         <ul style={ulStyle}>
           <li><b>What you enter</b> to create a story: child&apos;s name, age range, chosen world/style and language — used only to generate the story or comic.</li>
-          <li><b>The content created</b> (text, illustrations, voice) is stored so you can reopen it — locally and in a cloud copy tied to an anonymous &quot;family code&quot;, with no email or account.</li>
+          <li><b>The content created</b> (text, illustrations, voice) is stored so you can reopen it — locally and in a cloud copy tied to a &quot;family code&quot;.</li>
+          <li><b>Sign in with Google (optional)</b>: if you choose &quot;Continue with Google&quot;, we keep your Google email, name and account ID to link your library and subscription to it. We never receive your password or anything else in your account.</li>
           <li><b>Technical data</b>: standard server logs and aggregate page counts with no personal data.</li>
         </ul>
       </Section>
@@ -98,7 +100,7 @@ export default function PrivacyPage() {
       </Section>
       <Section title="Processors">
         We use AI and hosting providers to generate stories: Anthropic (text), OpenAI and Google
-        (images and voice), Supabase (storage), Vercel (hosting).
+        (images and voice), Google (sign-in), Vercel (hosting and storage).
       </Section>
       <Section title="Your rights & contact">
         You may access, correct or delete your data. Contact{" "}

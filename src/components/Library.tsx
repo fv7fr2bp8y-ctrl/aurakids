@@ -9,6 +9,8 @@ import { getLibrary, syncLibrary, getFamilyCode, type LibraryItem } from "@/lib/
 import { t } from "@/lib/i18n";
 import { isStoreApp, storePackage } from "@/lib/demo";
 import { Sparkle, Comic as ComicIcon, Moon } from "./Icons";
+import { GoogleButton, useAccount, useSignInAvailable } from "./GoogleSignIn";
+import { signOut } from "@/lib/account";
 
 interface LibraryProps {
   lang: string;
@@ -29,6 +31,8 @@ export default function Library({ lang, onBack, onNew }: LibraryProps) {
   const [restoreCode, setRestoreCode] = useState("");
   const [syncing, setSyncing] = useState(false);
   const [hasSub, setHasSub] = useState(false);
+  const account = useAccount();
+  const canSignIn = useSignInAvailable();
 
   useEffect(() => {
     setItems(getLibrary());
@@ -118,6 +122,24 @@ export default function Library({ lang, onBack, onNew }: LibraryProps) {
             </svg>
           </button>
         </div>
+
+        {/* Variant B (29.11.2026): sign in with Google to keep the stories on
+            every device. The family code stays as the other way. */}
+        {!canSignIn ? null : !account ? (
+          <div className="gsi-card">
+            <h3>{t(lang, "gLibTitle")}</h3>
+            <p>{t(lang, "gLibText")}</p>
+            <GoogleButton lang={lang} onSignedIn={() => { setItems(getLibrary()); setCode(getFamilyCode()); }} />
+            {!showCode && (
+              <button className="gsi-other" onClick={() => setShowCode(true)}>{t(lang, "gOtherWay")}</button>
+            )}
+          </div>
+        ) : (
+          <div className="gsi-signed">
+            <span>{t(lang, "gSignedIn").replace("{name}", account.name || account.email)}</span>
+            <button className="gsi-other" onClick={signOut}>{t(lang, "gSignOut")}</button>
+          </div>
+        )}
 
         {/* Family code / sync across devices — hidden by default */}
         {showCode && (
