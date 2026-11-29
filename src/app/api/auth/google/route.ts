@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireSameOrigin } from "@/lib/originCheck";
 import { dataGet, dataPut } from "@/lib/blobStore";
 import { GOOGLE_CLIENT_ID } from "@/lib/googleAuth";
+import { getEntitlement } from "@/lib/billing";
+import { getLibraryFile, putLibraryFile } from "@/lib/supabase";
 
 // "Continue with Google" (29.11.2026). The browser gets an ID token from
 // Google; Google checks it here (tokeninfo), and the Google account is tied to
@@ -39,6 +41,21 @@ export async function POST(req: NextRequest) {
     acc = { code: current, email: t.email || "", name: t.name || "", created: new Date().toISOString() };
     const ok = await dataPut(path, JSON.stringify(acc));
     if (!ok) return NextResponse.json({ error: "save failed" }, { status: 502 });
+  } else if (CODE.test(current) && current !== acc.code) {
+    // This device already pays under its own code while the account's code
+    // does not: the account moves to the paying code (and brings its stories),
+    // so nobody loses a subscription by signing in.
+    const [here, there] = await Promise.all([getEntitlement(current), getEntitlement(acc.code)]);
+    if (here.paid && !there.paid) {
+      type Item = { id: string; date?: string };
+      const [a, b] = await Promise.all([getLibraryFile(acc.code), getLibraryFile(current)]);
+      const byId = new Map<string, Item>();
+      for (const i of [...((a ?? []) as Item[]), ...((b ?? []) as Item[])]) if (i?.id) byId.set(i.id, i);
+      const merged = [...byId.values()].sort((x, y) => ((x.date || "") < (y.date || "") ? 1 : -1)).slice(0, 100);
+      await putLibraryFile(current, merged);
+      acc = { ...acc, code: current };
+      await dataPut(path, JSON.stringify(acc));
+    }
   }
 
   return NextResponse.json({
