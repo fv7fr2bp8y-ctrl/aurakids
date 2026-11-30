@@ -27,16 +27,68 @@ export interface StoryOffer {
   paying: boolean;
   error: string;
   onStart: (plan: "year" | "month") => void;
+  // One-time gift story (30.11.2026); when set it replaces the subscription card.
+  gift?: { price: string; onBuy: (images: string[]) => void };
 }
 
 // Counts offer views and button presses in the server logs (no names, no
 // addresses), so they can be counted even while the database is down.
-function sendEvent(e: "offer_view" | "offer_click", plan?: string) {
+function sendEvent(e: "offer_view" | "offer_click" | "gift_view" | "gift_click", plan?: string) {
   try {
     const body = JSON.stringify({ e, plan, s: sourceBucket() });
     if (navigator.sendBeacon) navigator.sendBeacon("/api/ev", new Blob([body], { type: "application/json" }));
     else fetch("/api/ev", { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => {});
   } catch { /* never break the story */ }
+}
+
+// Gift story card (30.11.2026): keep this story forever, with Аура's voice,
+// as a present for the grandparents. One payment, nothing renews.
+function GiftCard({ offer, name, images }: { offer: StoryOffer; name: string; images: string[] }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const gift = offer.gift!;
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((x) => x.isIntersecting)) {
+        sendEvent("gift_view");
+        trackEvent("gift_view");
+        io.disconnect();
+      }
+    }, { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const buy = () => {
+    sendEvent("gift_click");
+    trackEvent("gift_click");
+    gift.onBuy(images);
+  };
+  return (
+    <div className="offer gift-offer" ref={ref}>
+      <span className="offer-eyebrow">Подарък за Коледа</span>
+      <h3>Запази приказката на {name} завинаги</h3>
+      <ul>
+        {["Цялата приказка, разказана от Аура", "Гласът като MP3, за слушане и без интернет", "Връзка, която да изпратиш на баба и дядо", "Текстът и картинките, готови за печат"].map((x) => (
+          <li key={x}><span aria-hidden="true"><Sparkle size={14} /></span>{x}</li>
+        ))}
+      </ul>
+      <div className="offer-price">
+        <span className="big">{gift.price}</span>
+        <span className="per">веднъж, без абонамент</span>
+      </div>
+      <button type="button" className="cta" onClick={buy} disabled={offer.paying}>
+        {offer.paying ? "…" : `🎁 Вземи я за ${gift.price}`}
+      </button>
+      <p className="offer-note">
+        Плащаш веднъж. Нищо не се подновява. <a href="/usloviya">Условия</a>
+      </p>
+      {offer.error && <p className="offer-err">{offer.error}</p>}
+      <button type="button" className="offer-month gift-sub" onClick={() => offer.onStart("year")} disabled={offer.paying}>
+        Или абонамент: нова приказка всяка вечер, 7 дни безплатно
+      </button>
+    </div>
+  );
 }
 
 function OfferCard({ offer, name, lang }: { offer: StoryOffer; name: string; lang: string }) {
@@ -285,7 +337,9 @@ export default function StoryDisplay({ story, lang: langProp, onBack, onHome, of
             <p className="gsi-saved">✓ {t(lang, "gSaved")}</p>
           ) : null}
         </div>
-        {offer && <OfferCard offer={offer} name={story.childName} lang={lang} />}
+        {offer && (offer.gift
+          ? <GiftCard offer={offer} name={story.childName} images={[heroUrl, midUrl, endImgUrl].filter((u): u is string => !!u)} />
+          : <OfferCard offer={offer} name={story.childName} lang={lang} />)}
       </div>
 
       {/* Voice player (variant B): a floating card with what is played and

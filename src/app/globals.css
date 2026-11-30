@@ -616,3 +616,27 @@ svg { background: transparent; }
 .gsi-save b { display:block;font-size:15.5px;color:var(--ak-purple-night);margin-bottom:4px; }
 .gsi-save span { display:block;font-size:13px;color:var(--text-muted);margin-bottom:12px;line-height:1.45; }
 .gsi-saved { margin:14px 0 0 !important;font-size:13.5px;color:#2e7d4f !important; }
+
+/* Gift story (30.11.2026): offer under the story and the gift page */
+.gift-offer .gift-sub { display:block;margin:12px auto 0;text-align:center;font-size:13px; }
+.gift-page { padding-bottom:40px; }
+.gift-hero { max-width:480px;margin:0 auto;aspect-ratio:4 / 3;overflow:hidden; }
+.gift-hero img { width:100%;height:100%;object-fit:cover;display:block; }
+.gift-content { margin-top:0;padding-top:20px; }
+.gift-img { width:100%;border-radius:18px;margin:6px 0 18px;display:block; }
+.gift-voice { margin:14px 0 22px;padding:16px;border-radius:20px;background:#fff;box-shadow:0 8px 24px rgba(107,53,184,.12);display:flex;flex-direction:column;gap:10px; }
+.gift-thanks { margin:0;font-weight:800;color:var(--ak-purple-night); }
+.gift-wait { display:flex;align-items:center;gap:10px;font-size:14px;color:var(--text-muted); }
+.gift-spin { width:20px;height:20px;border-radius:50%;border:3px solid #e6ddf5;border-top-color:#7a4cc2;animation:gift-rot 1s linear infinite;flex:none; }
+@keyframes gift-rot { to { transform:rotate(360deg); } }
+.gift-audio { width:100%; }
+.gift-btn { display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 14px;border-radius:14px;border:0;
+  background:var(--grad-cta, linear-gradient(135deg,#FF6B6B,#FFD93D));color:#3B1A6B;font:inherit;font-weight:800;font-size:15px;text-decoration:none;cursor:pointer;flex:1; }
+.gift-btn.light { background:#F1EAFF;color:#3B1A6B;font-size:14px; }
+.gift-row { display:flex;flex-direction:column;gap:8px; }
+.gift-err, .gift-msg { margin:0;font-size:13px;color:var(--text-muted); }
+.gift-end .cta { text-decoration:none; }
+@media print {
+  .gift-voice, .gift-end .cta { display:none !important; }
+  .gift-page { background:#fff !important; }
+}

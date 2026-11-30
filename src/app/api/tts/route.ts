@@ -4,6 +4,8 @@ import { takeQuota, quotaDenied, takeElevenLabs, readGroup, writeGroup, type Quo
 import { addStress } from "@/lib/stress";
 import { createHash } from "crypto";
 import { getCachedAudio, saveAudioToStorage } from "@/lib/supabase";
+import { EL_NAME, EL_MAX, EL_VOICE_MAP, EL_DEFAULT, callElevenLabs } from "@/lib/elevenlabs";
+import { splitParagraphs, chunkText } from "@/lib/textSplit";
 
 export const maxDuration = 180;
 
@@ -44,24 +46,6 @@ async function callGoogleTTSOAuth(text: string, token: string, voiceName: string
   return (await attempt(voiceName)) ?? (await attempt(`${locale}-Standard-A`));
 }
 
-// ElevenLabs v3 (like ONIRA) for paying families only, see takeElevenLabs().
-// ELEVENLABS_VOICE_ID picks the narrator; otherwise the friendly voice id maps
-// to one of ElevenLabs' premade voices below.
-const EL_MODEL = "eleven_v3";
-// Shown in the player ("Мария чете на …"); ASCII-encoded for the header.
-const EL_NAME = encodeURIComponent(process.env.ELEVENLABS_VOICE_NAME || "Аура");
-// Pieces of up to ~1600 characters, split between paragraphs and recorded at
-// the same time (one 4k-character request took close to a minute).
-const EL_MAX = 1600;
-const EL_VOICE_MAP: Record<string, string> = {
-  Schedar: "EXAVITQu4vr4xnSDxMaL", // Sarah — warm female
-  Kore: "pFZP5JQG7iQjIQuC4Bku",    // Lily — clear female
-  Aoede: "XB0fDUnXU5powFXDhCwa",   // Charlotte — soft
-  Leda: "cgSgspJ2msm6clMCkdW9",    // Jessica — young
-  Charon: "onwK4e9ZLuTAKqWW03F9",  // Daniel — deep male
-  Puck: "TX3LPaxmHKxFdv7VOQHJ",    // Liam — playful male
-};
-const EL_DEFAULT = "EXAVITQu4vr4xnSDxMaL";
 
 function fileName(text: string, voice: string, provider: string, ext: string) {
   return createHash("sha1").update(`${provider}|${voice}|${text}`).digest("hex") + "." + ext;
@@ -88,23 +72,6 @@ async function pcmToMp3(pcm: Uint8Array, rate: number): Promise<ArrayBuffer> {
   return mp3.buffer;
 }
 
-async function callElevenLabs(text: string, key: string, voiceId: string): Promise<ArrayBuffer | null> {
-  const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
-    method: "POST",
-    headers: { "xi-api-key": key, "Content-Type": "application/json", Accept: "audio/mpeg" },
-    body: JSON.stringify({
-      text,
-      model_id: EL_MODEL,
-      language_code: "bg",
-      voice_settings: { stability: 0.5, similarity_boost: 0.8 },
-    }),
-  });
-  if (!res.ok) {
-    console.error("ElevenLabs error:", res.status, await res.text().catch(() => ""));
-    return null;
-  }
-  return res.arrayBuffer();
-}
 
 async function callGemini(text: string, key: string, voice: string) {
   // Try each model until one returns audio (preview models occasionally answer
@@ -285,34 +252,4 @@ export async function POST(req: NextRequest) {
   return new NextResponse(mp3, { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=86400" } });
 }
 
-// Split between paragraphs (then sentences) into pieces of at most maxLen.
-function splitParagraphs(text: string, maxLen: number): string[] {
-  if (text.length <= maxLen) return [text];
-  const out: string[] = [];
-  let cur = "";
-  for (const p of text.split(/\n\s*\n/)) {
-    if (cur && cur.length + p.length + 2 > maxLen) { out.push(cur); cur = ""; }
-    if (p.length > maxLen) { out.push(...chunkText(p, maxLen)); continue; }
-    cur = cur ? `${cur}\n\n${p}` : p;
-  }
-  if (cur) out.push(cur);
-  return out;
-}
 
-// Split text into chunks up to ~maxLen chars, breaking on sentence ends.
-function chunkText(text: string, maxLen: number): string[] {
-  const sentences = text.match(/[^.!?…]+[.!?…]*\s*/g) || [text];
-  const chunks: string[] = [];
-  let cur = "";
-  for (const s of sentences) {
-    if (cur.length + s.length > maxLen && cur) { chunks.push(cur.trim()); cur = ""; }
-    // a single sentence longer than maxLen: hard-split it
-    if (s.length > maxLen) {
-      for (let i = 0; i < s.length; i += maxLen) chunks.push(s.slice(i, i + maxLen).trim());
-    } else {
-      cur += s;
-    }
-  }
-  if (cur.trim()) chunks.push(cur.trim());
-  return chunks.filter(Boolean);
-}

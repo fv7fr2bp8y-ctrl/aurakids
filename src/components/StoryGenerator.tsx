@@ -13,6 +13,7 @@ import { getFamilyCode } from "@/lib/library";
 import { isNameClean } from "@/lib/nameFilter";
 import { trackEvent } from "@/lib/analytics";
 import { getSource } from "@/lib/source";
+import { GIFT_PRICE, GIFT_UNTIL } from "@/lib/giftConfig";
 import { playBillingAvailable, playPrices, buyPlay, restorePlay } from "@/lib/playClient";
 
 const ASSETS = "/brand"; // site pictures ship with the site (were in Supabase storage)
@@ -121,6 +122,8 @@ export default function StoryGenerator({ format, lang, onLangChange, onBack, onH
   const [isLoading, setIsLoading] = useState(false);
   const [loadStep, setLoadStep] = useState(0);
   const [storyData, setStoryData] = useState<StoryData | null>(null);
+  // Gift story offer runs until 24.12.2026 (checked once per visit).
+  const [giftOn] = useState(() => Date.now() <= GIFT_UNTIL);
   const [comicData, setComicData] = useState<ComicData | null>(null);
   const [error, setError] = useState("");
   const [demoBlocked, setDemoBlocked] = useState(false);
@@ -158,6 +161,36 @@ export default function StoryGenerator({ format, lang, onLangChange, onBack, onH
       return new Intl.NumberFormat(locale, { style: "currency", currency: currency.toUpperCase(), minimumFractionDigits: 2 }).format(amount);
     } catch {
       return `${amount.toFixed(2)} ${currency.toUpperCase()}`;
+    }
+  };
+
+  // Gift story (30.11.2026): save this story as a pending gift, then Stripe.
+  const startGift = async (images: string[]) => {
+    if (!storyData) return;
+    trackEvent("begin_checkout", { plan: "gift", currency: "EUR", value: 4.99 });
+    onEvent?.("checkout");
+    setPaying(true);
+    setPayError("");
+    try {
+      const src = getSource();
+      const res = await fetch("/api/gift", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code: getFamilyCode(), src: src.s, camp: src.c,
+          story: {
+            title: storyData.title, childName: storyData.childName, story: storyData.story,
+            voiceText: storyData.voiceText, images, lang,
+          },
+        }),
+      });
+      const data = await res.json();
+      if (data.url) { window.location.href = data.url; return; }
+      setPayError(t(lang, "payUnavailable"));
+    } catch {
+      setPayError(t(lang, "payUnavailable"));
+    } finally {
+      setPaying(false);
     }
   };
 
@@ -416,6 +449,10 @@ export default function StoryGenerator({ format, lang, onLangChange, onBack, onH
       yearMonthly: money(Math.floor((p.year / 12) * 100) / 100, p.currency),
       paying, error: payError,
       onStart: (pl: "year" | "month") => { setPlan(pl); startCheckout(pl); },
+      // Gift story, one-time 4,99 €, on the web in Bulgarian until 24.12.
+      gift: !isStoreApp() && lang === "bg" && giftOn
+        ? { price: GIFT_PRICE, onBuy: (images: string[]) => startGift(images) }
+        : undefined,
     } : undefined;
     return <StoryDisplay story={storyData} lang={lang} offer={offer} onBack={() => { setStoryData(null); setStep(1); }} onHome={onBack} />;
   }

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "crypto";
 import { markUnlocked } from "@/lib/supabase";
+import { markGiftPaid, isGiftId } from "@/lib/gifts";
 import { saveSubscription, stripe } from "@/lib/billing";
 
 // Stripe calls this server-to-server on payment events (retries until 200), so
@@ -38,7 +39,11 @@ export async function POST(req: NextRequest) {
     const obj = event.data?.object;
     if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
       const code = String(obj?.metadata?.code || "").toUpperCase();
-      if (CODE.test(code)) {
+      if (obj?.metadata?.kind === "gift") {
+        // Gift story: mark the gift paid, never unlock the family code.
+        const giftId = String(obj.metadata.gift || "");
+        if (isGiftId(giftId) && obj?.payment_status === "paid") await markGiftPaid(giftId, String(obj.id || ""));
+      } else if (CODE.test(code)) {
         if (obj?.mode === "subscription" && obj?.subscription) {
           const subId = typeof obj.subscription === "string" ? obj.subscription : obj.subscription.id;
           await saveSubscription(code, await stripe(`/subscriptions/${subId}`));

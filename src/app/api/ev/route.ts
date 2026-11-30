@@ -6,7 +6,7 @@ import { requireSameOrigin } from "@/lib/originCheck";
 // Written only to the server log as one line, no names and no addresses, so
 // it works while the database is down. Count with:
 //   vercel logs --project <id> --since 7d -q "ak-ev offer_view"
-const EVENTS = new Set(["offer_view", "offer_click"]);
+const EVENTS = new Set(["offer_view", "offer_click", "gift_view", "gift_click"]);
 
 export async function POST(req: NextRequest) {
   const blocked = requireSameOrigin(req);
