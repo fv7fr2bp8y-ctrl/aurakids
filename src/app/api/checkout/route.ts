@@ -38,7 +38,11 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    const { code: raw, plan: rawPlan } = await req.json();
+    const { code: raw, plan: rawPlan, src: rawSrc, camp: rawCamp } = await req.json();
+    // Where the visitor came from (src/lib/source.ts), so trials and payments
+    // from the Google ad can be told apart in Stripe. Short labels only.
+    const src = String(rawSrc || "other").toLowerCase().replace(/[^a-z0-9_.-]/g, "").slice(0, 40) || "other";
+    const camp = String(rawCamp || "").toLowerCase().replace(/[^a-z0-9_.-]/g, "").slice(0, 40);
     const code = String(raw || "").toUpperCase();
     if (!CODE.test(code)) return NextResponse.json({ error: "bad code" }, { status: 400 });
     const plan: Plan | null = rawPlan === "month" || rawPlan === "year" ? rawPlan : null;
@@ -50,6 +54,8 @@ export async function POST(req: NextRequest) {
       success_url: `${origin}/api/unlock?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/?canceled=1`,
       "metadata[code]": code,
+      "metadata[src]": src,
+      ...(camp ? { "metadata[camp]": camp } : {}),
       client_reference_id: code,
       locale: "auto",
       "line_items[0][quantity]": "1",
@@ -61,6 +67,8 @@ export async function POST(req: NextRequest) {
       form["subscription_data[trial_period_days]"] = String(TRIAL_DAYS);
       form["subscription_data[metadata][code]"] = code;
       form["subscription_data[metadata][app]"] = "aurakids";
+      form["subscription_data[metadata][src]"] = src;
+      if (camp) form["subscription_data[metadata][camp]"] = camp;
       // If the card is never confirmed, end the trial instead of billing.
       form["subscription_data[trial_settings][end_behavior][missing_payment_method]"] = "cancel";
       form.payment_method_collection = "always";

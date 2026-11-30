@@ -6,6 +6,7 @@ import type { StoryData } from "./StoryGenerator";
 import { useStoryVoice, DEFAULT_VOICE } from "@/hooks/useStoryVoice";
 import { t } from "@/lib/i18n";
 import { Sparkle } from "./Icons";
+import { sourceBucket } from "@/lib/source";
 import { trackEvent } from "@/lib/analytics";
 import { GoogleButton, useAccount, useSignInAvailable } from "./GoogleSignIn";
 
@@ -32,7 +33,7 @@ export interface StoryOffer {
 // addresses), so they can be counted even while the database is down.
 function sendEvent(e: "offer_view" | "offer_click", plan?: string) {
   try {
-    const body = JSON.stringify({ e, plan });
+    const body = JSON.stringify({ e, plan, s: sourceBucket() });
     if (navigator.sendBeacon) navigator.sendBeacon("/api/ev", new Blob([body], { type: "application/json" }));
     else fetch("/api/ev", { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => {});
   } catch { /* never break the story */ }

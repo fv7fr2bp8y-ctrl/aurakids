@@ -8,6 +8,7 @@ import Footer from "@/components/Footer";
 import type { KoledaVariant } from "@/lib/abtest";
 import { isNameClean } from "@/lib/nameFilter";
 import { trackEvent } from "@/lib/analytics";
+import { captureSource, sourceBucket } from "@/lib/source";
 import "./koleda.css";
 
 // Christmas landing page, three variants under test (A/B/C). The winner is the
@@ -35,13 +36,13 @@ const PLOTS: (Theme & { img: string })[] = [
 // Christmas Eve, 00:00 in Sofia (UTC+2).
 const XMAS_EVE = Date.UTC(2026, 11, 23, 22, 0, 0);
 
-function track(variant: KoledaVariant, e: "view" | "click" | "story" | "paywall", preview: boolean) {
+function track(variant: KoledaVariant, e: "view" | "click" | "story" | "paywall" | "checkout", preview: boolean) {
   if (preview) return;
   try {
     fetch("/api/ab", {
       method: "POST", keepalive: true,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ v: variant, e }),
+      body: JSON.stringify({ v: variant, e, s: sourceBucket() }),
     }).catch(() => {});
   } catch { /* counting must never break the page */ }
 }
@@ -115,7 +116,47 @@ function AudioSample({ variant, light }: { variant: KoledaVariant; light?: boole
   );
 }
 
-export default function KoledaApp({ variant, preview }: { variant: KoledaVariant; preview: boolean }) {
+// Sample story at the top of variant A (30.11.2026): the bell picture and the
+// Аура excerpt, ready-made files, so it costs nothing to play.
+function SampleStory({ variant }: { variant: KoledaVariant }) {
+  const au = useRef<HTMLAudioElement | null>(null);
+  const [on, setOn] = useState(false);
+  const [t, setT] = useState(0);
+  const [dur, setDur] = useState(14);
+  const sent = useRef(false);
+  const toggle = () => {
+    const a = au.current;
+    if (!a) return;
+    if (!a.paused) { a.pause(); return; }
+    a.play().catch(() => {});
+    if (!sent.current) { sent.current = true; trackEvent("koleda_audio_play", { variant, clip: "sample", src: sourceBucket() }); }
+  };
+  const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  return (
+    <div className="kl-sample">
+      <button type="button" className="kl-sample-art" onClick={toggle} aria-label={on ? "Спри примерната приказка" : "Пусни примерната приказка"}>
+        <img src="/koleda/bell-2.jpg" alt="Дете намира златно звънче в снежната гора" />
+        <span className="kl-sample-tag">Примерна приказка</span>
+        <span className="kl-sample-pp" aria-hidden="true">
+          {on
+            ? <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z" /></svg>
+            : <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>}
+        </span>
+      </button>
+      <div className="kl-sample-row">
+        <span><b>Изгубеното звънче</b> · разказва Аура</span>
+        <span className="kl-sample-time">{on || t > 0 ? fmt(t) : fmt(dur)}</span>
+      </div>
+      <div className="kl-audio-bar"><i style={{ width: `${dur ? (t / dur) * 100 : 0}%` }} /></div>
+      <audio ref={au} src="/koleda/zvunche.mp3" preload="none"
+        onPlay={() => setOn(true)} onPause={() => setOn(false)} onEnded={() => { setOn(false); setT(0); }}
+        onTimeUpdate={(e) => setT(e.currentTarget.currentTime)}
+        onLoadedMetadata={(e) => setDur(e.currentTarget.duration || 14)} />
+    </div>
+  );
+}
+
+export default function KoledaApp({ variant, preview, layout = 1 }: { variant: KoledaVariant; preview: boolean; layout?: 1 | 2 }) {
   const [name, setName] = useState("");
   const [plot, setPlot] = useState(0);
   const [started, setStarted] = useState<Theme | null>(null);
@@ -125,6 +166,7 @@ export default function KoledaApp({ variant, preview }: { variant: KoledaVariant
   useEffect(() => {
     if (viewed.current) return;
     viewed.current = true;
+    captureSource();
     track(variant, "view", preview);
   }, [variant, preview]);
 
@@ -140,7 +182,7 @@ export default function KoledaApp({ variant, preview }: { variant: KoledaVariant
   const start = (theme: Theme) => {
     if (name.trim() && !nameOk) return;
     track(variant, "click", preview);
-    trackEvent("koleda_cta_click", { variant });
+    trackEvent("koleda_cta_click", { variant, src: sourceBucket() });
     setStarted(theme);
     window.scrollTo(0, 0);
   };
@@ -170,14 +212,16 @@ export default function KoledaApp({ variant, preview }: { variant: KoledaVariant
         <section className="kl-a kl-snow">
           <div className="kl-col">
             <Link className="kl-brand" href="/">AuraKids</Link>
-            <div className="kl-a-art"><img src="/koleda/hero-2.jpg" alt="Дете чете вълшебна книга до коледната елха" /></div>
             <h1 className="kl-a-h1">Коледна приказка, в която <em>твоето дете</em> е героят</h1>
-            <p className="kl-lead">Напиши името и за минута получаваш приказка с картинки, която някой ще ти прочете на глас.</p>
-            <AudioSample variant={variant} />
+            {layout === 1 && <SampleStory variant={variant} />}
             <NameField value={name} onChange={setName} onEnter={() => start(XMAS)} />
             {nameError}
-            <button className="kl-cta gold" onClick={() => start(XMAS)}>✨ Създай коледната приказка</button>
-            <p className="kl-trust">Опитай безплатно · Готово за около минута</p>
+            <button className="kl-cta gold" onClick={() => start(XMAS)}>✨ Направи приказка за детето си</button>
+            <p className="kl-trust kl-trust-a">Безплатно · С картинки и глас · Без регистрация</p>
+            {layout === 2 && <SampleStory variant={variant} />}
+            <p className="kl-lead">Пишеш името, а ние създаваме нова коледна приказка с три картинки, която можеш да слушаш на глас. Чуй и другите гласове:</p>
+            <AudioSample variant={variant} />
+            <div className="kl-gap" />
           </div>
         </section>
       )}

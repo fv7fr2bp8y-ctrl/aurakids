@@ -15,5 +15,10 @@ export function isVariant(v: unknown): v is KoledaVariant {
   return typeof v === "string" && (KOLEDA_VARIANTS as readonly string[]).includes(v);
 }
 
-export const AB_EVENTS = ["view", "click", "story", "paywall"] as const;
+// "checkout": a pay button pressed on the paywall or under the story.
+export const AB_EVENTS = ["view", "click", "story", "paywall", "checkout"] as const;
 export type AbEvent = (typeof AB_EVENTS)[number];
+
+// Where the visitor came from (src/lib/source.ts): the Google ad or the rest.
+export const AB_SOURCES = ["ads", "other"] as const;
+export type AbSource = (typeof AB_SOURCES)[number];

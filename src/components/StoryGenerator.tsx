@@ -12,6 +12,7 @@ import { canGenerate, recordGeneration, initUnlock, checkServerUnlock, isStoreAp
 import { getFamilyCode } from "@/lib/library";
 import { isNameClean } from "@/lib/nameFilter";
 import { trackEvent } from "@/lib/analytics";
+import { getSource } from "@/lib/source";
 import { playBillingAvailable, playPrices, buyPlay, restorePlay } from "@/lib/playClient";
 
 const ASSETS = "/brand"; // site pictures ship with the site (were in Supabase storage)
@@ -40,7 +41,7 @@ interface StoryGeneratorProps {
   // Landing pages (e.g. /koleda) arrive with the world chosen and maybe the
   // name typed: the creator then only asks what is still missing.
   preset?: { name?: string; theme: { id: string; label: string; description: string } };
-  onEvent?: (e: "story" | "paywall") => void;
+  onEvent?: (e: "story" | "paywall" | "checkout") => void;
 }
 
 const THEMES = [
@@ -163,6 +164,7 @@ export default function StoryGenerator({ format, lang, onLangChange, onBack, onH
   const startCheckout = async (planArg?: "year" | "month") => {
     const plan = planArg ?? planState;
     trackEvent("begin_checkout", { plan, currency: "EUR", value: plan === "year" ? 39.99 : 4.99 });
+    onEvent?.("checkout");
     setPaying(true);
     setPayError("");
     // Play app: Google Play Billing only (no Stripe inside Play apps).
@@ -181,7 +183,7 @@ export default function StoryGenerator({ format, lang, onLangChange, onBack, onH
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: getFamilyCode(), plan }),
+        body: JSON.stringify({ code: getFamilyCode(), plan, src: getSource().s, camp: getSource().c }),
       });
       const data = await res.json();
       if (data.url) { window.location.href = data.url; return; }

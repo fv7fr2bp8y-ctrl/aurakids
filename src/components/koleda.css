@@ -36,6 +36,22 @@
 .kl-a-h1 { margin: 8px 0 0; font-size: 28px; line-height: 1.18; font-weight: 800; }
 .kl-a-h1 em { font-style: normal; color: #ffc847; }
 
+/* A, 30.11.2026: sample story on top */
+.kl-sample { display: flex; flex-direction: column; gap: 8px; }
+.kl-sample-art { position: relative; display: block; padding: 0; border: 0; cursor: pointer; border-radius: 22px; overflow: hidden;
+  aspect-ratio: 16 / 9; box-shadow: 0 14px 30px rgba(0,0,0,.35); background: #2a1052; }
+.kl-sample-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.kl-sample-tag { position: absolute; left: 12px; top: 12px; padding: 5px 10px; border-radius: 999px; background: rgba(18,5,43,.72);
+  color: #ffe49a; font-size: 12px; font-weight: 800; }
+.kl-sample-pp { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 64px; height: 64px; border-radius: 50%;
+  background: rgba(255,255,255,.92); color: #2a1052; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+.kl-sample-pp svg { width: 28px; height: 28px; }
+.kl-sample-row { display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px; color: #e4d8ff; }
+.kl-sample-row b { color: #fff; }
+.kl-sample-time { font-variant-numeric: tabular-nums; color: #cbbcf2; }
+.kl-trust-a { margin-bottom: 8px; }
+.kl-gap { height: 20px; }
+
 /* B */
 .kl-b { background: #fbf4e6; color: #3d2a1c; }
 .kl-b-top { background: #12193d; color: #fff; padding-bottom: 60px; }

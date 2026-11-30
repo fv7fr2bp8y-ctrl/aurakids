@@ -17,6 +17,7 @@ export async function POST(req: NextRequest) {
   const e = String(body?.e || "");
   if (!EVENTS.has(e)) return NextResponse.json({ ok: false }, { status: 400 });
   const plan = body?.plan === "month" || body?.plan === "year" ? body.plan : "";
-  console.log(`ak-ev ${e}${plan ? ` ${plan}` : ""}`);
+  const src = body?.s === "ads" ? "ads" : "other";
+  console.log(`ak-ev ${e}${plan ? ` ${plan}` : ""} src=${src}`);
   return NextResponse.json({ ok: true });
 }
