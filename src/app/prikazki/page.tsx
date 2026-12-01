@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { hreflang } from "@/lib/intlPages";
 import HomeApp from "@/components/HomeApp";
 
 export const metadata: Metadata = {
   title: "Приказка с името на детето, с картинки и глас | AuraKids",
   description: "Вечерна приказка с името на детето ти, с уникални илюстрации и глас, готова за минута. Опитай безплатно.",
-  alternates: { canonical: "/prikazki" },
+  alternates: { canonical: "/prikazki", languages: hreflang("main") },
   openGraph: {
     title: "Приказка с името на детето, с картинки и глас | AuraKids",
     description: "Вечерна приказка с името на детето ти, с уникални илюстрации и глас, готова за минута. Опитай безплатно.",

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { hreflang } from "@/lib/intlPages";
 import { Caveat } from "next/font/google";
 import { headers } from "next/headers";
 import KoledaApp from "@/components/KoledaApp";
@@ -11,7 +12,7 @@ const DESC = "Подари на детето си коледна приказк�
 export const metadata: Metadata = {
   title: TITLE,
   description: DESC,
-  alternates: { canonical: "/koleda" },
+  alternates: { canonical: "/koleda", languages: hreflang("xmas") },
   openGraph: {
     title: TITLE, description: DESC, url: "/koleda", siteName: "AuraKids", locale: "bg_BG", type: "website",
     images: [{ url: "/og-koleda.jpg", width: 1200, height: 630, alt: "Коледна приказка с името на детето" }],

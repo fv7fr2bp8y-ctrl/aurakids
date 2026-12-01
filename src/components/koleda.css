@@ -138,3 +138,25 @@
 /* No lonely last words */
 .kl h1, .kl h2, .kl h3, .kl-lead, .kl-trust, .kl-letter-text, .kl-steps div { text-wrap: balance; }
 .kl-seo p { text-wrap: pretty; }
+
+/* Search pages in other languages, 01.12.2026 (IntlPage) */
+.intl .kl-lead { margin: 0; font-size: 16px; line-height: 1.5; color: #e4d8ff; }
+.intl .kl-col { gap: 12px; }
+.intl-input { height: 56px; font-size: 17px; border-width: 1.5px; }
+.intl-cta, .intl-bottom { min-height: 58px; height: auto; padding: 10px 14px; font-size: 17px; text-align: center; text-decoration: none; }
+.intl-play { align-self: center; font-size: 14px; font-weight: 700; color: #ffe49a; text-decoration: underline; text-underline-offset: 3px; margin-bottom: 6px; }
+.intl-steps { margin: 6px 0 6px; padding-left: 22px; font-size: 15px; line-height: 1.65; color: #d6c8ff; }
+.intl-other { margin-top: 18px !important; }
+.intl-other a { color: #ffc847; font-weight: 700; }
+.intl-bottom { margin-top: 18px; }
+.intl-foot { background: #0b0318; color: #a898cc; padding: 26px 0 34px; font-size: 13px; text-align: center; }
+.intl-foot p { margin: 0; }
+.intl-langs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; font-size: 14px; margin-bottom: 6px; }
+.intl-langs a { color: #e4d8ff; }
+.intl-langs b { color: #ffc847; }
+.intl-small a { color: #a898cc; }
+.intl-maker { position: fixed; inset: 0; z-index: 50; overflow-y: auto; background: #12052b; }
+@media (min-width: 900px) {
+  .intl .kl-a-h1 { font-size: 36px; }
+  .intl .kl-col { max-width: 560px; }
+}
