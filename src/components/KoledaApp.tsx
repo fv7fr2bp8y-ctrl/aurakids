@@ -47,9 +47,9 @@ function track(variant: KoledaVariant, e: "view" | "click" | "story" | "paywall"
   } catch { /* counting must never break the page */ }
 }
 
-function NameField({ value, onChange, onEnter, light }: { value: string; onChange: (v: string) => void; onEnter: () => void; light?: boolean }) {
+function NameField({ id, value, onChange, onEnter, light }: { id?: string; value: string; onChange: (v: string) => void; onEnter: () => void; light?: boolean }) {
   return (
-    <input className={`kl-input ${light ? "light" : ""}`} type="text" value={value} maxLength={20}
+    <input id={id} className={`kl-input ${light ? "light" : ""}`} type="text" value={value} maxLength={20}
       placeholder="Името на детето" aria-label="Името на детето"
       onChange={(e) => onChange(e.target.value)} onKeyDown={(e) => e.key === "Enter" && onEnter()} />
   );
@@ -198,6 +198,8 @@ export default function KoledaApp({ variant, preview, layout = 1 }: { variant: K
     );
   }
 
+  // The typed name, shown in the title and on the button only when it is a clean name.
+  const shown = nameOk ? name.trim() : "";
   const nameError = name.trim() && !nameOk
     ? <p className="kl-err">Избери друго име, моля.</p> : null;
 
@@ -213,11 +215,33 @@ export default function KoledaApp({ variant, preview, layout = 1 }: { variant: K
           <div className="kl-col">
             <Link className="kl-brand" href="/">AuraKids</Link>
             <h1 className="kl-a-h1">Коледна приказка, в която <em>твоето дете</em> е героят</h1>
-            {layout === 1 && <SampleStory variant={variant} />}
-            <NameField value={name} onChange={setName} onEnter={() => start(XMAS)} />
-            {nameError}
-            <button className="kl-cta gold" onClick={() => start(XMAS)}>✨ Направи приказка за детето си</button>
-            <p className="kl-trust kl-trust-a">Безплатно · С картинки и глас · Без регистрация</p>
+            {layout === 1 ? (
+              <>
+                {/* 01.12.2026: the name first, and the story's title changes as it is typed. */}
+                <label className="kl-ask" htmlFor="kl-name">Как се казва детето?</label>
+                <NameField id="kl-name" value={name} onChange={setName} onEnter={() => start(PLOTS[0])} />
+                {nameError}
+                <div className="kl-book">
+                  <img src="/koleda/bell-2.jpg" alt="Дете намира златно звънче в снежната гора" />
+                  <div className="kl-book-txt">
+                    <small>Твоята приказка</small>
+                    <b>{shown ? <span className="kl-book-name">{shown}</span> : "Твоето дете"} и изгубеното звънче</b>
+                    <p>Три картинки, нарисувани точно за тази приказка, и глас, който я разказва. Готова е за около минута.</p>
+                  </div>
+                </div>
+                <button className="kl-cta gold" onClick={() => start(PLOTS[0])}>
+                  ✨ {shown ? `Направи приказката на ${shown}` : "Направи приказка за детето си"}
+                </button>
+                <p className="kl-trust kl-trust-a">Безплатно · Без регистрация</p>
+              </>
+            ) : (
+              <>
+                <NameField value={name} onChange={setName} onEnter={() => start(XMAS)} />
+                {nameError}
+                <button className="kl-cta gold" onClick={() => start(XMAS)}>✨ Направи приказка за детето си</button>
+                <p className="kl-trust kl-trust-a">Безплатно · С картинки и глас · Без регистрация</p>
+              </>
+            )}
             {layout === 2 && <SampleStory variant={variant} />}
             <p className="kl-lead">Пишеш името, а ние създаваме нова коледна приказка с три картинки, която можеш да слушаш на глас. Чуй и другите гласове:</p>
             <AudioSample variant={variant} />
