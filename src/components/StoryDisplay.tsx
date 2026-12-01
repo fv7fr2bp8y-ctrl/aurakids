@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { requireAdult } from "@/lib/ageGate";
+import ReportContent from "./ReportContent";
 import Image from "next/image";
 import type { StoryData } from "./StoryGenerator";
 import { useStoryVoice, DEFAULT_VOICE } from "@/hooks/useStoryVoice";
@@ -208,6 +210,7 @@ export default function StoryDisplay({ story, lang: langProp, onBack, onHome, of
     navigator.clipboard.writeText(`${story.title}\n\n${story.story}`).catch(() => {});
   };
   const handleShare = async () => {
+    if (!(await requireAdult(lang || "bg"))) return;
     const shareData = {
       title: story.title,
       text: `Виж приказката „${story.title}" — създадена специално за ${story.childName} с AuraKids ✨`,
@@ -336,6 +339,8 @@ export default function StoryDisplay({ story, lang: langProp, onBack, onHome, of
           ) : justSaved ? (
             <p className="gsi-saved">✓ {t(lang, "gSaved")}</p>
           ) : null}
+          <ReportContent kind="story" lang={lang} title={story.title} text={story.story}
+            images={[heroUrl, midUrl, endImgUrl].filter((u): u is string => !!u)} />
         </div>
         {offer && (offer.gift
           ? <GiftCard offer={offer} name={story.childName} images={[heroUrl, midUrl, endImgUrl].filter((u): u is string => !!u)} />

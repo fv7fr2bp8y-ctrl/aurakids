@@ -19,7 +19,14 @@ interface FileEntry {
   size?: number;
 }
 
+interface Report {
+  id: string; kind: string; reason: string; lang: string; title: string; text: string; images: string[]; app: string; at: string;
+}
+
+const REASON_BG: Record<string, string> = { scary: "Страшно", inappropriate: "Неподходящо за деца", mistake: "Грешка", other: "Друго" };
+
 interface AdminData {
+  reports?: Report[];
   stories: Story[];
   images: FileEntry[];
   audio: FileEntry[];
@@ -44,7 +51,7 @@ export default function AdminPage() {
   const [authed, setAuthed] = useState(false);
   const [data, setData] = useState<AdminData | null>(null);
   const [loading, setLoading] = useState(false);
-  const [tab, setTab] = useState<"stories" | "images" | "audio">("stories");
+  const [tab, setTab] = useState<"stories" | "images" | "audio" | "reports">("stories");
   const [expanded, setExpanded] = useState<string | null>(null);
   const [error, setError] = useState("");
 
@@ -111,6 +118,7 @@ export default function AdminPage() {
     { id: "stories" as const, label: "Приказки", count: data?.stories.length ?? 0 },
     { id: "images" as const, label: "Картинки", count: data?.images.length ?? 0 },
     { id: "audio" as const, label: "Аудио", count: data?.audio.length ?? 0 },
+    { id: "reports" as const, label: "Сигнали", count: data?.reports?.length ?? 0 },
   ];
 
   return (
@@ -130,7 +138,7 @@ export default function AdminPage() {
       </div>
 
       {/* Stats */}
-      <div className="px-6 py-6 grid grid-cols-3 gap-4 max-w-4xl mx-auto">
+      <div className="px-6 py-6 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
         {TABS.map((t) => (
           <div key={t.id} className="rounded-2xl p-5 text-center"
             style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)" }}>
@@ -142,7 +150,7 @@ export default function AdminPage() {
 
       {/* Tabs */}
       <div className="px-6 max-w-4xl mx-auto">
-        <div className="flex gap-2 mb-6">
+        <div className="flex flex-wrap gap-2 mb-6">
           {TABS.map((t) => (
             <button key={t.id} onClick={() => setTab(t.id)}
               className="px-5 py-2 rounded-full text-sm font-medium transition-all"
@@ -195,6 +203,39 @@ export default function AdminPage() {
             ))}
             {data?.stories.length === 0 && (
               <p className="text-center py-12" style={{ color: "rgba(255,255,255,0.3)" }}>Няма генерирани приказки</p>
+            )}
+          </div>
+        )}
+
+        {/* Reports from the "Report inappropriate content" button */}
+        {tab === "reports" && (
+          <div className="space-y-3 pb-12">
+            {(data?.reports ?? []).map((r) => (
+              <div key={r.id} className="rounded-2xl px-5 py-4"
+                style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,107,107,0.35)" }}>
+                <button className="w-full text-left" onClick={() => setExpanded(expanded === r.id ? null : r.id)}>
+                  <div className="font-semibold text-white text-sm">{REASON_BG[r.reason] || r.reason} · {r.title}</div>
+                  <div className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.4)" }}>
+                    {r.kind === "comic" ? "Комикс" : "Приказка"} · {r.lang} · {r.app} · {timeAgo(r.at)}
+                  </div>
+                </button>
+                {expanded === r.id && (
+                  <div className="mt-3">
+                    <p className="text-sm leading-relaxed whitespace-pre-wrap" style={{ color: "rgba(255,255,255,0.7)", fontFamily: "Georgia, serif" }}>{r.text}</p>
+                    <div className="flex flex-wrap gap-2 mt-3">
+                      {r.images.map((u) => (
+                        <a key={u} href={u} target="_blank" rel="noreferrer">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={u} alt="" width={120} height={120} style={{ borderRadius: 8, objectFit: "cover", width: 120, height: 120 }} />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+            {(data?.reports ?? []).length === 0 && (
+              <p className="text-center py-12" style={{ color: "rgba(255,255,255,0.3)" }}>Няма сигнали</p>
             )}
           </div>
         )}

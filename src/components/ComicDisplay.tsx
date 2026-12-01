@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import { t } from "@/lib/i18n";
 import { Comic as ComicIcon } from "./Icons";
+import ReportContent from "./ReportContent";
 
 export interface ComicPage {
   url: string;
@@ -100,6 +101,8 @@ export default function ComicDisplay({ comic, lang: langProp, onBack, onHome }: 
           <h4>{t(lang, "comicEnd")}</h4>
           <p>{t(lang, "comicEndText")} {comic.childName}.</p>
           <button className="cta" onClick={onBack}><ComicIcon size={18} /> {t(lang, "newComicBtn")}</button>
+          <ReportContent kind="comic" lang={lang} title={comic.title}
+            text={comic.pages.map((p) => `${p.pageTitle}\n${p.text}`).join("\n\n")} images={comic.pages.map((p) => p.url)} />
         </div>
       </div>
     </div>

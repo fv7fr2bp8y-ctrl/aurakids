@@ -5,6 +5,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { saveCachedStory } from "@/lib/supabase";
 import { addStress, stripStress } from "@/lib/stress";
 import { verifiedStress, warmStress } from "@/lib/rechnik";
+import { checkChildInput, SAFETY_RULES } from "@/lib/childSafety";
 
 export const maxDuration = 120;
 
@@ -65,9 +66,8 @@ export async function POST(req: NextRequest) {
   try {
     const { childName, theme, themeName, age, language, draft } = await req.json();
 
-    if (!childName || !theme || !age) {
-      return NextResponse.json({ error: "Липсват данни" }, { status: 400 });
-    }
+    const bad = checkChildInput(childName, theme, age);
+    if (bad) return NextResponse.json({ error: bad }, { status: 400 });
 
     const quota = await takeQuota(req, "story", typeof draft === "string" ? draft : undefined);
     if (!quota.ok) return quotaDenied(quota);
@@ -108,6 +108,7 @@ export async function POST(req: NextRequest) {
 - Скрито послание (никога не го изричай директно, покажи го чрез действията): ${core}
 - Начало: ${opening}
 - Спътник: ${sidekick}
+${SAFETY_RULES}
 
 ЗАНАЯТ:
 - Дължина: 7–9 параграфа (550–700 думи)

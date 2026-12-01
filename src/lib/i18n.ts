@@ -198,6 +198,9 @@ const D: Dict = {
   libCopyCode: { bg: "Копирай кода", en: "Copy code", de: "Code kopieren", fr: "Copier le code", ru: "Копировать код" },
   libCodeHint: { bg: "Запази този код — с него виждаш историите си на всяко устройство.", en: "Keep this code — use it to see your stories on any device.", de: "Bewahre diesen Code auf — damit siehst du deine Geschichten auf jedem Gerät.", fr: "Garde ce code — il te permet de voir tes histoires sur tout appareil.", ru: "Сохрани этот код — с ним ты увидишь свои истории на любом устройстве." },
   libRestore: { bg: "Друго устройство", en: "Other device", de: "Anderes Gerät", fr: "Autre appareil", ru: "Другое устройство" },
+  libDelete: { bg: "Изтрий библиотеката", en: "Delete library", de: "Bibliothek löschen", fr: "Supprimer la bibliothèque", ru: "Удалить библиотеку" },
+  libDeleteAsk: { bg: "Да изтрия ли всички запазени истории от този телефон и от облака? Това не може да се върне.", en: "Delete all saved stories from this phone and the cloud? This can't be undone.", de: "Alle gespeicherten Geschichten auf diesem Handy und in der Cloud löschen? Das kann nicht rückgängig gemacht werden.", fr: "Supprimer toutes les histoires enregistrées sur ce téléphone et dans le cloud ? C'est définitif.", ru: "Удалить все сохранённые истории с этого телефона и из облака? Это нельзя отменить." },
+  libDeleteFail: { bg: "Не успях да изтрия. Опитай пак.", en: "Couldn't delete. Please try again.", de: "Löschen fehlgeschlagen. Bitte noch einmal.", fr: "Suppression impossible. Réessaie.", ru: "Не удалось удалить. Попробуй ещё раз." },
   libLoad: { bg: "Зареди", en: "Load", de: "Laden", fr: "Charger", ru: "Загрузить" },
 
   // ---- Themes ----

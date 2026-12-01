@@ -5,9 +5,10 @@ import Image from "next/image";
 import StoryDisplay from "./StoryDisplay";
 import ComicDisplay, { type ComicData } from "./ComicDisplay";
 import type { StoryData } from "./StoryGenerator";
-import { getLibrary, syncLibrary, getFamilyCode, type LibraryItem } from "@/lib/library";
+import { getLibrary, syncLibrary, getFamilyCode, type LibraryItem, deleteLibrary } from "@/lib/library";
 import { t } from "@/lib/i18n";
 import { isStoreApp, storePackage } from "@/lib/demo";
+import { requireAdult } from "@/lib/ageGate";
 import { Sparkle, Comic as ComicIcon, Moon } from "./Icons";
 import { GoogleButton, useAccount, useSignInAvailable } from "./GoogleSignIn";
 import { signOut } from "@/lib/account";
@@ -50,6 +51,7 @@ export default function Library({ lang, onBack, onNew }: LibraryProps) {
   }, []);
 
   const openPortal = async () => {
+    if (!(await requireAdult(lang))) return;
     if (subStore === "play") {
       window.location.href = `https://play.google.com/store/account/subscriptions?package=${storePackage()}`;
       return;
@@ -62,6 +64,13 @@ export default function Library({ lang, onBack, onNew }: LibraryProps) {
       const d = await res.json();
       if (d?.url) window.location.href = d.url;
     } catch { /* ignore */ }
+  };
+
+  const removeAll = async () => {
+    if (!(await requireAdult(lang))) return;
+    if (!window.confirm(t(lang, "libDeleteAsk"))) return;
+    if (await deleteLibrary()) { setItems([]); setOpen(null); }
+    else window.alert(t(lang, "libDeleteFail"));
   };
 
   const restore = async () => {
@@ -155,6 +164,9 @@ export default function Library({ lang, onBack, onNew }: LibraryProps) {
             <button className="lib-restore-btn" onClick={() => setShowSync((s) => !s)}>{t(lang, "libRestore")}</button>
           </div>
           <p className="lib-code-hint">{t(lang, "libCodeHint")}</p>
+          {items.length > 0 && (
+            <button type="button" className="lib-delete" onClick={removeAll}>{t(lang, "libDelete")}</button>
+          )}
           {showSync && (
             <div className="lib-restore">
               <input value={restoreCode} onChange={(e) => setRestoreCode(e.target.value)}

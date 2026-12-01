@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getLibraryFile, putLibraryFile } from "@/lib/supabase";
+import { requireSameOrigin } from "@/lib/originCheck";
 
 export const maxDuration = 30;
 
@@ -29,4 +30,19 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json({ error: "error" }, { status: 500 });
   }
+}
+
+// DELETE ?code=...&type=story|comic|both → remove the family's items of that
+// type ("both" removes everything). Used by "Delete library" in the app.
+export async function DELETE(req: NextRequest) {
+  const blocked = requireSameOrigin(req);
+  if (blocked) return blocked;
+  const code = (req.nextUrl.searchParams.get("code") || "").toUpperCase();
+  const type = req.nextUrl.searchParams.get("type") || "both";
+  if (!CODE.test(code)) return NextResponse.json({ error: "bad request" }, { status: 400 });
+  const existing = ((await getLibraryFile(code)) as LibItem[]) || [];
+  const keep = type === "story" || type === "comic" ? existing.filter((x) => x.type !== type) : [];
+  const ok = await putLibraryFile(code, keep);
+  console.log(`ak-library-delete ${type} ${existing.length - keep.length}`);
+  return ok ? NextResponse.json({ ok: true }) : NextResponse.json({ error: "delete failed" }, { status: 502 });
 }

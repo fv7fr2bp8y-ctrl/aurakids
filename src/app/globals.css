@@ -584,6 +584,36 @@ svg { background: transparent; }
 .consent-btns button { flex: 1; height: 44px; border-radius: 12px; font: inherit; font-weight: 800; cursor: pointer;
   background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
 
+/* ============ Neutral age screen in the Play apps (01.12.2026) ============ */
+.agegate { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(10,2,24,0.72); }
+.agegate-card { width: 100%; max-width: 380px; padding: 22px 20px 18px; border-radius: 20px; background: #1d0b3d;
+  border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 16px 40px rgba(0,0,0,.5); color: #ede7f6; font-size: 15px; line-height: 1.5; }
+.agegate-card h2 { margin: 0 0 12px; font-size: 19px; font-weight: 800; color: #fff; }
+.agegate-card p { margin: 0 0 14px; }
+.agegate-card label { display: block; margin-bottom: 8px; }
+.agegate-card input { width: 100%; height: 50px; padding: 0 14px; border-radius: 12px; font: inherit; font-size: 20px;
+  letter-spacing: .12em; color: #fff; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.3); }
+.agegate-err { margin: 8px 0 0 !important; color: #ffb4b4; font-size: 13.5px; }
+.agegate-btns { display: flex; gap: 10px; margin-top: 16px; }
+.agegate-btns button { flex: 1; height: 46px; border-radius: 12px; font: inherit; font-weight: 800; cursor: pointer;
+  background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+.agegate-btns button.go { background: #ffd93d; color: #1A0533; border-color: #ffd93d; }
+
+.lib-delete { margin-top: 6px; padding: 6px 0; background: none; border: 0; font: inherit; font-size: 12.5px;
+  color: rgba(255,255,255,0.45); text-decoration: underline; cursor: pointer; }
+
+/* ============ Report AI content (01.12.2026) ============ */
+.report-link { display: inline-flex; gap: 6px; align-items: center; margin-top: 18px; padding: 8px 4px; background: none; border: 0;
+  font: inherit; font-size: 13px; color: #6b5a8a; text-decoration: underline; cursor: pointer; }
+.report-box { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; text-align: left; font-size: 14px; color: #2a1450; }
+.report-box b { font-size: 14.5px; }
+.report-box button { min-height: 44px; padding: 8px 14px; border-radius: 12px; font: inherit; text-align: left; cursor: pointer;
+  background: #f4effb; color: #2a1450; border: 1px solid #d9cdee; }
+.report-box button.report-close { text-align: center; background: none; }
+.report-thanks { margin: 0; font-weight: 700; }
+.report-err { margin: 0; color: #c0392b; font-size: 13px; }
+
 /* ============ Offer under "The End" (variant A, 28.11.2026) ============ */
 .offer { margin-top:18px;padding:22px 20px 18px;border-radius:var(--radius-xl);text-align:left;color:#fff;
   background:linear-gradient(160deg,#1A0533 0%,#3B1A6B 60%,#6B35B8 100%);box-shadow:var(--shadow-card); }

@@ -122,3 +122,22 @@ export async function syncLibrary(code?: string): Promise<LibraryItem[]> {
     return getLibrary();
   }
 }
+
+// Delete this product's stories/comics, here and in the cloud copy (Play
+// data-deletion requirement, 01.12.2026). The family code stays: it also
+// carries a paid subscription.
+export async function deleteLibrary(): Promise<boolean> {
+  const s = scope();
+  try {
+    const res = await fetch(`/api/library?code=${encodeURIComponent(getFamilyCode())}&type=${s}`, { method: "DELETE" });
+    if (!res.ok) return false;
+  } catch { return false; }
+  try {
+    for (const key of Object.values(LIB_KEYS)) {
+      if (s === "both") { localStorage.removeItem(key); continue; }
+      const items = JSON.parse(localStorage.getItem(key) || "[]") as LibraryItem[];
+      localStorage.setItem(key, JSON.stringify(items.filter((i) => i?.type !== s)));
+    }
+  } catch { /* ignore */ }
+  return true;
+}

@@ -5,6 +5,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
 import { createHash } from "crypto";
 import { saveImageToStorage } from "@/lib/supabase";
+import { checkChildInput, SAFETY_RULES, SAFE_IMAGE } from "@/lib/childSafety";
 
 export const maxDuration = 300;
 
@@ -69,6 +70,7 @@ Style: ${ART_STYLES[artStyle] || ART_STYLES.pixar}.
 The main character in every panel: ${characterDesc} Exactly the same character design, outfit and colors in all panels.
 At the top of the page: a parchment-style title banner with EXACTLY this text: "${page.pageTitle}" (render every letter precisely).
 Speech bubbles are white with black outlines; narration boxes are cream/parchment colored. All bubble text must be large and legible.
+${SAFE_IMAGE}
 
 ${panelLines}`;
 
@@ -103,9 +105,8 @@ export async function POST(req: NextRequest) {
   try {
     const { childName, theme, age, language, artStyle } = await req.json();
 
-    if (!childName || !theme || !age) {
-      return NextResponse.json({ error: "Липсват данни" }, { status: 400 });
-    }
+    const bad = checkChildInput(childName, theme, age);
+    if (bad) return NextResponse.json({ error: bad }, { status: 400 });
 
     const quota = await takeQuota(req, "comic");
     if (!quota.ok) return quotaDenied(quota);
@@ -134,6 +135,7 @@ export async function POST(req: NextRequest) {
 - Възрастово темпо: за 2–5 г. — по-прости сцени, по-едри кадри, по-къс pageText (2 изречения); за 8+ — по-плътно действие и по-богат език
 - Ясна дъга: стр. 1 = завръзка и загадка; стр. 2 = проблемът се задълбочава; стр. 3 = SPLASH кулминация; стр. 4 = развръзка + гегът гърми + щастлив финал
 - Заглавие на всяка страница: "Част 1: …" … "Част 4: …" — кратко и интригуващо
+${SAFETY_RULES}
 
 За characterDescription: опиши на английски в 2 изречения: (1) ${childName} — възраст, коса, дрехи, 1-2 запомнящи се визуални маркера (напр. червен шал, раирана тениска); (2) спътника — вид, цвят, отличителен белег. Използва се ЕДНАКВО навсякъде.`;
 

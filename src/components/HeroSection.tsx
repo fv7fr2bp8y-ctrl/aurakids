@@ -96,7 +96,7 @@ export default function HeroSection({ lang, onLangChange, onStartStory, onStartC
 
   const doShare = async () => {
     const title = soleFormat === "comic" ? t(lang, "doorComicTitle") : t(lang, "doorStoryTitle");
-    const res = await shareApp(`AuraKids · ${title}`, t(lang, "shareText"));
+    const res = await shareApp(`AuraKids · ${title}`, t(lang, "shareText"), undefined, lang);
     if (res) { setShared(res); setTimeout(() => setShared(""), 1800); }
   };
 

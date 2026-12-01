@@ -15,6 +15,7 @@ import { trackEvent } from "@/lib/analytics";
 import { getSource } from "@/lib/source";
 import { GIFT_PRICE, GIFT_UNTIL } from "@/lib/giftConfig";
 import { playBillingAvailable, playPrices, buyPlay, restorePlay } from "@/lib/playClient";
+import { requireAdult } from "@/lib/ageGate";
 
 const ASSETS = "/brand"; // site pictures ship with the site (were in Supabase storage)
 const WORLD_IMG: Record<string, string> = {
@@ -196,6 +197,8 @@ export default function StoryGenerator({ format, lang, onLangChange, onBack, onH
 
   const startCheckout = async (planArg?: "year" | "month") => {
     const plan = planArg ?? planState;
+    // Play app: a neutral age screen before Google's payment sheet.
+    if (isStoreApp() && !(await requireAdult(lang))) return;
     trackEvent("begin_checkout", { plan, currency: "EUR", value: plan === "year" ? 39.99 : 4.99 });
     onEvent?.("checkout");
     setPaying(true);

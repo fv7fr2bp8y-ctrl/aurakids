@@ -4,6 +4,7 @@ import { takeQuota, quotaDenied } from "@/lib/quota";
 import { createHash } from "crypto";
 import OpenAI from "openai";
 import { getCachedImage, saveImageToStorage } from "@/lib/supabase";
+import { SAFE_IMAGE } from "@/lib/childSafety";
 
 export const maxDuration = 120;
 
@@ -59,8 +60,8 @@ async function generateImage(prompt: string): Promise<Buffer> {
   // Comic panels arrive pre-styled; everything else gets the watercolor house style.
   const isPreStyled = /comic book panel/i.test(prompt);
   const styledPrompt = isPreStyled
-    ? prompt.slice(0, 1500)
-    : `Disney watercolor illustration, soft painterly brushstrokes, warm magical atmosphere, beautiful expressive characters, delicate watercolor washes, enchanting fairy-tale mood, ultra-detailed: ${prompt.slice(0, 1600)}. No text, no watermarks, no letters.`;
+    ? `${prompt.slice(0, 1500)} ${SAFE_IMAGE}`
+    : `Disney watercolor illustration, soft painterly brushstrokes, warm magical atmosphere, beautiful expressive characters, delicate watercolor washes, enchanting fairy-tale mood, ultra-detailed: ${prompt.slice(0, 1600)}. No text, no watermarks, no letters. ${SAFE_IMAGE}`;
 
   const googleKey = process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY;
 

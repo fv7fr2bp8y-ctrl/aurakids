@@ -3,6 +3,7 @@ import { Geist } from "next/font/google";
 import "@/app/globals.css";
 import ServiceWorker from "@/components/ServiceWorker";
 import ConsentBanner from "@/components/ConsentBanner";
+import AgeGate from "@/components/AgeGate";
 import ThanksTracker from "@/components/ThanksTracker";
 import { GA_ID, bootScript } from "@/lib/analytics";
 import { BRAND, APP } from "@/lib/appConfig";
@@ -107,6 +108,7 @@ export default function RootHtml({
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
         <ServiceWorker />
         <ConsentBanner />
+        <AgeGate />
         <ThanksTracker />
         {children}
       </body>
