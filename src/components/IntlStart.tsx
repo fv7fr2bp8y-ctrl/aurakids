@@ -15,7 +15,6 @@ import "./koleda.css";
 
 function useSetLang(lang: IntlLang) {
   useEffect(() => {
-    document.documentElement.lang = lang;
     captureSource();
   }, [lang]);
 }

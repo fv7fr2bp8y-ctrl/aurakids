@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
-import "./globals.css";
+import "@/app/globals.css";
 import ServiceWorker from "@/components/ServiceWorker";
 import ConsentBanner from "@/components/ConsentBanner";
 import ThanksTracker from "@/components/ThanksTracker";
@@ -41,7 +41,7 @@ const geist = Geist({
   subsets: ["latin"],
 });
 
-export const viewport: Viewport = {
+export const rootViewport: Viewport = {
   themeColor: "#1A0533",
   width: "device-width",
   initialScale: 1,
@@ -49,7 +49,7 @@ export const viewport: Viewport = {
   userScalable: false,
 };
 
-export const metadata: Metadata = {
+export const rootMetadata: Metadata = {
   title: TITLE,
   description: DESC,
   metadataBase: new URL("https://aurakids.fun"),
@@ -86,13 +86,18 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+// The shell of every page. Each language has its own root layout
+// (app/(bg), app/(en), ...), so the server sends <html lang> right away
+// (01.12.2026).
+export default function RootHtml({
+  lang,
   children,
 }: Readonly<{
+  lang: "bg" | "en" | "de" | "fr" | "ru";
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="bg" className={`${geist.variable} h-full antialiased`}>
+    <html lang={lang} className={`${geist.variable} h-full antialiased`}>
       {GA_ID && (
         <head>
           <script dangerouslySetInnerHTML={{ __html: bootScript() }} />

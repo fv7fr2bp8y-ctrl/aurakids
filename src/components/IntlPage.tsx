@@ -28,7 +28,6 @@ export default function IntlPage({ lang, kind }: { lang: IntlLang; kind: IntlKin
   const langs = ["bg", "en", "de", "fr", "ru"] as const;
   return (
     <main className="kl intl" lang={lang}>
-      {/* <html> gets the language too, in IntlStart once the page has loaded. */}
       <section className="kl-a kl-snow" id="start">
         <div className="kl-col">
           <a className="kl-brand" href={PATHS.main[lang]}>AuraKids</a>
