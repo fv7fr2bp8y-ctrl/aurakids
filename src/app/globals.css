@@ -584,6 +584,14 @@ svg { background: transparent; }
 .consent-btns button { flex: 1; height: 44px; border-radius: 12px; font: inherit; font-weight: 800; cursor: pointer;
   background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
 
+/* ============ Links to the other languages (01.12.2026) ============ */
+.langlinks { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; }
+.langlinks a { text-decoration: underline; text-underline-offset: 3px; }
+.langlinks-hero { margin-top: 20px; align-items: center; font-size: 14px; }
+.langlinks-hero a { color: rgba(255,255,255,0.75); text-decoration: none; padding: 6px 12px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.06); }
+.langlinks-lbl { font-size: 16px; }
+
 /* ============ Neutral age screen in the Play apps (01.12.2026) ============ */
 .agegate { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center;
   padding: 16px; background: rgba(10,2,24,0.72); }

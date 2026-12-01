@@ -69,7 +69,7 @@ export default function HomeApp({ forced }: { forced?: "story" | "comic" }) {
       <HeroSection lang={lang} onLangChange={changeLang} soleFormat={sole}
         onStartStory={goStory} onStartComic={goComic}
         onOpenLibrary={() => setMode("library")}
-        onHome={goHome} />
+        onHome={goHome} langLinks={isBoth} />
       {isBoth && lang === "bg" && (
         <>
           <HowItWorks />

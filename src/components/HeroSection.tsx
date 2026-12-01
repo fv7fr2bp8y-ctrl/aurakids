@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import LangLinks from "./LangLinks";
 import Image from "next/image";
 import { LANGS, t } from "@/lib/i18n";
 import { Library as LibraryIcon, Sparkle, Comic as ComicIcon, Share as ShareIcon } from "./Icons";
@@ -15,6 +16,7 @@ interface HeroSectionProps {
   onOpenLibrary: () => void;
   onHome?: () => void;
   soleFormat?: "story" | "comic" | null;
+  langLinks?: boolean;
 }
 
 const DOOR_PROMPTS = {
@@ -90,7 +92,7 @@ function LangDropdown({ lang, onLangChange }: { lang: string; onLangChange: (l: 
   );
 }
 
-export default function HeroSection({ lang, onLangChange, onStartStory, onStartComic, onOpenLibrary, onHome, soleFormat: soleProp }: HeroSectionProps) {
+export default function HeroSection({ lang, onLangChange, onStartStory, onStartComic, onOpenLibrary, onHome, soleFormat: soleProp, langLinks = false }: HeroSectionProps) {
   const soleFormat = soleProp !== undefined ? soleProp : buildSoleFormat;
   const [shared, setShared] = useState("");
 
@@ -202,6 +204,7 @@ export default function HeroSection({ lang, onLangChange, onStartStory, onStartC
                 </div>
               </button>
             </div>
+            {langLinks && <LangLinks />}
           </div>
         )}
       </div>
