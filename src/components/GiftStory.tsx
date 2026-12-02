@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- story pictures from our own store */
 import Link from "next/link";
 import GiftVoice from "@/components/GiftVoice";
+import GiftPurchaseTracker from "@/components/GiftPurchaseTracker";
 import type { Gift } from "@/lib/gifts";
 
 // The gift story as shown on /podarak/<id>.
@@ -13,6 +14,7 @@ export default function GiftStory({ gift, fresh }: { gift: Gift; fresh: boolean 
 
   return (
     <main className="reader-screen gift-page">
+      {fresh && <GiftPurchaseTracker id={gift.id} />}
       {hero && <div className="gift-hero"><img src={hero} alt={s.title} /></div>}
       <div className="reader-content gift-content">
         <span className="chapter-tag">Подарък за {s.childName}</span>
