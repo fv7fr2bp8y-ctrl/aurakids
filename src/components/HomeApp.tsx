@@ -11,6 +11,7 @@ import Footer from "@/components/Footer";
 import { soleFormat as buildSoleFormat } from "@/lib/appConfig";
 
 type Mode = "home" | "story" | "comic" | "library";
+const START_NAME_KEY = "ak-start-name";
 
 // `forced` locks this route to one product (used by /prikazki and /komiksi).
 // Otherwise it falls back to the build-time sole format (dedicated deploys) or
@@ -19,10 +20,24 @@ export default function HomeApp({ forced }: { forced?: "story" | "comic" }) {
   const [mode, setMode] = useState<Mode>("home");
   const [lang, setLang] = useState("bg");
 
+  const [startName, setStartName] = useState("");
+
   useEffect(() => {
     const saved = localStorage.getItem("ak-lang");
     if (saved) setLang(saved);
-  }, []);
+    // A name typed on the portal (02.12.2026): open the story creator at once.
+    // Kept only for this tab and removed right away; never put in the URL.
+    if (forced === "story") {
+      try {
+        const n = sessionStorage.getItem(START_NAME_KEY);
+        if (n !== null) {
+          sessionStorage.removeItem(START_NAME_KEY);
+          setStartName(n);
+          setMode("story");
+        }
+      } catch { /* storage blocked: normal start */ }
+    }
+  }, [forced]);
 
   const changeLang = (l: string) => {
     setLang(l);
@@ -54,6 +69,7 @@ export default function HomeApp({ forced }: { forced?: "story" | "comic" }) {
     return (
       <main className="flex flex-col min-h-screen">
         <StoryGenerator format={genFormat} lang={lang} onLangChange={changeLang}
+          startName={genFormat === "story" ? startName : undefined}
           onBack={() => setMode("home")} onHome={goHome} />
       </main>
     );
@@ -63,13 +79,18 @@ export default function HomeApp({ forced }: { forced?: "story" | "comic" }) {
   // install from there picks up the right PWA (name, icon, scope).
   const goStory = isBoth ? () => { window.location.href = "/prikazki"; } : () => setMode("story");
   const goComic = isBoth ? () => { window.location.href = "/komiksi"; } : () => setMode("comic");
+  const startWithName = (n: string) => {
+    try { sessionStorage.setItem(START_NAME_KEY, n); } catch { /* storage blocked */ }
+    window.location.href = "/prikazki";
+  };
 
   return (
     <main className="flex flex-col min-h-screen">
       <HeroSection lang={lang} onLangChange={changeLang} soleFormat={sole}
         onStartStory={goStory} onStartComic={goComic}
         onOpenLibrary={() => setMode("library")}
-        onHome={goHome} langLinks={isBoth} />
+        onHome={goHome} langLinks={isBoth}
+        onStartWithName={isBoth && lang === "bg" ? startWithName : undefined} />
       {isBoth && lang === "bg" && (
         <>
           <HowItWorks />

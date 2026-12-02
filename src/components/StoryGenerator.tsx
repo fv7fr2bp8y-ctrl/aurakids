@@ -44,6 +44,8 @@ interface StoryGeneratorProps {
   // name typed: the creator then only asks what is still missing.
   preset?: { name?: string; theme: { id: string; label: string; description: string } };
   onEvent?: (e: "story" | "paywall" | "checkout") => void;
+  // Name typed on the portal: the creator opens on the next step with it.
+  startName?: string;
 }
 
 const THEMES = [
@@ -111,11 +113,12 @@ export interface StoryData {
   voiceText?: string; // same story with stress marks, for the voice only
 }
 
-export default function StoryGenerator({ format, lang, onLangChange, onBack, onHome, preset, onEvent }: StoryGeneratorProps) {
+export default function StoryGenerator({ format, lang, onLangChange, onBack, onHome, preset, onEvent, startName }: StoryGeneratorProps) {
   // With a preset world there is no world step: name → age → story.
   const LAST = preset ? 2 : 3;
-  const [step, setStep] = useState(preset?.name?.trim() ? 2 : 1);
-  const [childName, setChildName] = useState(preset?.name?.trim() ?? "");
+  const firstName = (preset?.name ?? startName ?? "").trim();
+  const [step, setStep] = useState(firstName ? 2 : 1);
+  const [childName, setChildName] = useState(firstName);
   const [selectedTheme, setSelectedTheme] = useState(preset?.theme.id ?? "");
   const [selectedAge, setSelectedAge] = useState("");
   const [artStyle, setArtStyle] = useState("pixar");

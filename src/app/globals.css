@@ -656,6 +656,24 @@ svg { background: transparent; }
 .gsi-saved { margin:14px 0 0 !important;font-size:13.5px;color:#2e7d4f !important; }
 
 /* Gift story (30.11.2026): offer under the story and the gift page */
+.gift-or { display:flex;align-items:center;gap:10px;margin:16px 0 12px;color:#cbbcf2;font-size:12.5px; }
+.gift-or::before, .gift-or::after { content:"";flex:1;height:1px;background:rgba(255,255,255,.2); }
+.gift-trial { display:block;width:100%;min-height:48px;padding:10px 14px;border-radius:14px;font:inherit;font-size:15px;font-weight:700;
+  color:#fff;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.45);cursor:pointer; }
+.gift-trial:disabled { opacity:.6; }
+.end-actions { margin-top:22px;text-align:center; }
+.endcard p:last-child { margin-bottom:0; }
+/* Name first on the Bulgarian portal (02.12.2026). */
+.name-first { display:flex;flex-direction:column;gap:10px;margin:14px 0 4px; }
+.name-first label { font-size:15px;font-weight:700;color:#fff; }
+.name-first input { height:54px;border-radius:14px;padding:0 16px;font:inherit;font-size:17px;color:#fff;outline:none;
+  background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.28); }
+.name-first input::placeholder { color:#cbbcf2; }
+.name-first input:focus { border-color:#ffc847; }
+.name-first button { height:54px;border-radius:16px;border:0;font:inherit;font-size:16px;font-weight:800;cursor:pointer;
+  background:linear-gradient(135deg,#ff7a59,#ffc847);color:#2a1052; }
+.name-first small { font-size:12.5px;color:#cbbcf2;text-align:center; }
+.name-first-err { margin:-4px 0 0;font-size:13px;font-weight:700;color:#ff9a7a; }
 .gift-offer .gift-sub { display:block;margin:12px auto 0;text-align:center;font-size:13px; }
 .gift-page { padding-bottom:40px; }
 .gift-hero { max-width:480px;margin:0 auto;aspect-ratio:4 / 3;overflow:hidden; }

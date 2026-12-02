@@ -7,6 +7,7 @@ import { LANGS, t } from "@/lib/i18n";
 import { Library as LibraryIcon, Sparkle, Comic as ComicIcon, Share as ShareIcon } from "./Icons";
 import { soleFormat as buildSoleFormat } from "@/lib/appConfig";
 import { shareApp } from "@/lib/share";
+import { isNameClean } from "@/lib/nameFilter";
 
 interface HeroSectionProps {
   lang: string;
@@ -17,6 +18,9 @@ interface HeroSectionProps {
   onHome?: () => void;
   soleFormat?: "story" | "comic" | null;
   langLinks?: boolean;
+  // 02.12.2026: the child's name first on the Bulgarian portal (most ad
+  // visitors left the first screen without typing it).
+  onStartWithName?: (name: string) => void;
 }
 
 const DOOR_PROMPTS = {
@@ -92,7 +96,7 @@ function LangDropdown({ lang, onLangChange }: { lang: string; onLangChange: (l: 
   );
 }
 
-export default function HeroSection({ lang, onLangChange, onStartStory, onStartComic, onOpenLibrary, onHome, soleFormat: soleProp, langLinks = false }: HeroSectionProps) {
+export default function HeroSection({ lang, onLangChange, onStartStory, onStartComic, onOpenLibrary, onHome, soleFormat: soleProp, langLinks = false, onStartWithName }: HeroSectionProps) {
   const soleFormat = soleProp !== undefined ? soleProp : buildSoleFormat;
   const [shared, setShared] = useState("");
 
@@ -178,9 +182,11 @@ export default function HeroSection({ lang, onLangChange, onStartStory, onStartC
             <h1 className="hero-h1 portal-h1" data-rise style={{ animationDelay: ".1s" }}>
               {t(lang, "h1a")} {t(lang, "h1b")} <span className="shimmer">{t(lang, "h1c")}</span>
             </h1>
-            <p className="hero-sub" data-rise style={{ animationDelay: ".18s" }}>
-              {t(lang, "subPortal")}
-            </p>
+            {onStartWithName ? <NameFirst onStart={onStartWithName} /> : (
+              <p className="hero-sub" data-rise style={{ animationDelay: ".18s" }}>
+                {t(lang, "subPortal")}
+              </p>
+            )}
 
             <div className="portal-doors" data-rise style={{ animationDelay: ".26s" }}>
               <button className="portal-door" onClick={onStartStory}>
@@ -209,6 +215,23 @@ export default function HeroSection({ lang, onLangChange, onStartStory, onStartC
         )}
       </div>
     </section>
+  );
+}
+
+function NameFirst({ onStart }: { onStart: (name: string) => void }) {
+  const [name, setName] = useState("");
+  const clean = isNameClean(name);
+  const shown = clean ? name.trim() : "";
+  const go = () => { if (name.trim() && !clean) return; onStart(shown); };
+  return (
+    <div className="name-first" data-rise style={{ animationDelay: ".18s" }}>
+      <label htmlFor="nf-name">Как се казва детето?</label>
+      <input id="nf-name" type="text" value={name} maxLength={20} placeholder="Името на детето"
+        autoComplete="off" onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && go()} />
+      {name.trim() && !clean && <p className="name-first-err">Избери друго име, моля.</p>}
+      <button type="button" onClick={go}>✨ {shown ? `Направи приказка за ${shown}` : "Направи приказка за детето си"}</button>
+      <small>Безплатно · Без регистрация</small>
+    </div>
   );
 }
 

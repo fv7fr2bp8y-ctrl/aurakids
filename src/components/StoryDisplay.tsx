@@ -86,9 +86,11 @@ function GiftCard({ offer, name, images }: { offer: StoryOffer; name: string; im
         Плащаш веднъж. Нищо не се подновява. <a href="/usloviya">Условия</a>
       </p>
       {offer.error && <p className="offer-err">{offer.error}</p>}
-      <button type="button" className="offer-month gift-sub" onClick={() => offer.onStart("year")} disabled={offer.paying}>
-        Или абонамент: нова приказка всяка вечер, 7 дни безплатно
+      <div className="gift-or"><span>или</span></div>
+      <button type="button" className="gift-trial" onClick={() => offer.onStart("year")} disabled={offer.paying}>
+        Нова приказка всяка вечер: 7 дни безплатно
       </button>
+      <p className="offer-note">Днес не плащаш нищо. После {offer.year} на година, ако не го спреш.</p>
     </div>
   );
 }
@@ -249,6 +251,25 @@ export default function StoryDisplay({ story, lang: langProp, onBack, onHome, of
     );
   }
 
+
+  // The buttons under "The end": a new story, keep it with Google, report.
+  const endActions = (
+    <>
+          <button className="cta" onClick={onBack}><Sparkle size={18} /> {t(lang, "newStoryBtn")}</button>
+          {/* Variant C (29.11.2026): offer to keep the story on every device. */}
+          {!canSignIn ? null : !account ? (
+            <div className="gsi-save">
+              <b>{t(lang, "gSaveTitle").replace("{name}", story.childName)}</b>
+              <span>{t(lang, "gSaveText")}</span>
+              <GoogleButton lang={lang} onSignedIn={() => setJustSaved(true)} />
+            </div>
+          ) : justSaved ? (
+            <p className="gsi-saved">✓ {t(lang, "gSaved")}</p>
+          ) : null}
+          <ReportContent kind="story" lang={lang} title={story.title} text={story.story}
+            images={[heroUrl, midUrl, endImgUrl].filter((u): u is string => !!u)} />
+    </>
+  );
   return (
     <div className="reader-screen">
       {/* Illustration header */}
@@ -328,23 +349,14 @@ export default function StoryDisplay({ story, lang: langProp, onBack, onHome, of
           </div>
           <h4>{t(lang, "theEnd")}</h4>
           <p>{t(lang, "endText")} {story.childName}.</p>
-          <button className="cta" onClick={onBack}><Sparkle size={18} /> {t(lang, "newStoryBtn")}</button>
-          {/* Variant C (29.11.2026): offer to keep the story on every device. */}
-          {!canSignIn ? null : !account ? (
-            <div className="gsi-save">
-              <b>{t(lang, "gSaveTitle").replace("{name}", story.childName)}</b>
-              <span>{t(lang, "gSaveText")}</span>
-              <GoogleButton lang={lang} onSignedIn={() => setJustSaved(true)} />
-            </div>
-          ) : justSaved ? (
-            <p className="gsi-saved">✓ {t(lang, "gSaved")}</p>
-          ) : null}
-          <ReportContent kind="story" lang={lang} title={story.title} text={story.story}
-            images={[heroUrl, midUrl, endImgUrl].filter((u): u is string => !!u)} />
+          {!offer && endActions}
         </div>
+        {/* 02.12.2026: the offer comes right after "The end", before the
+            button for a new story, so a parent sees it without scrolling past. */}
         {offer && (offer.gift
           ? <GiftCard offer={offer} name={story.childName} images={[heroUrl, midUrl, endImgUrl].filter((u): u is string => !!u)} />
           : <OfferCard offer={offer} name={story.childName} lang={lang} />)}
+        {offer && <div className="end-actions">{endActions}</div>}
       </div>
 
       {/* Voice player (variant B): a floating card with what is played and
