@@ -5,7 +5,7 @@ import Image from "next/image";
 import StoryDisplay from "./StoryDisplay";
 import ComicDisplay, { type ComicData } from "./ComicDisplay";
 import { LANGS, t } from "@/lib/i18n";
-import { saveToLibrary } from "@/lib/library";
+import { saveToLibrary, getLibrary } from "@/lib/library";
 import { prefetchStoryVoice, DEFAULT_VOICE } from "@/hooks/useStoryVoice";
 import { Sparkle, Comic as ComicIcon, Check } from "./Icons";
 import { canGenerate, recordGeneration, initUnlock, checkServerUnlock, isStoreApp, isPaid } from "@/lib/demo";
@@ -131,6 +131,16 @@ export default function StoryGenerator({ format, lang, onLangChange, onBack, onH
   const [comicData, setComicData] = useState<ComicData | null>(null);
   const [error, setError] = useState("");
   const [demoBlocked, setDemoBlocked] = useState(false);
+  // 04.12.2026: the story made earlier today (or before), offered as a gift on
+  // the paywall too, because a second free story is not possible.
+  const [lastStory, setLastStory] = useState<StoryData | null>(null);
+  useEffect(() => {
+    if (!demoBlocked || format !== "story") return;
+    const item = getLibrary().find((x) => x.type === "story" && x.lang === lang);
+    const d = item?.data as StoryData | undefined;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read once when the paywall opens
+    if (d?.title && d.story && d.childName) setLastStory(d);
+  }, [demoBlocked, format, lang]);
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState("");
   const [planState, setPlan] = useState<"year" | "month">("year");
@@ -169,8 +179,9 @@ export default function StoryGenerator({ format, lang, onLangChange, onBack, onH
   };
 
   // Gift story (30.11.2026): save this story as a pending gift, then Stripe.
-  const startGift = async (images: string[]) => {
-    if (!storyData) return;
+  const startGift = async (images: string[], from: StoryData | null = storyData) => {
+    const sd = from;
+    if (!sd) return;
     trackEvent("begin_checkout", { plan: "gift", currency: "EUR", value: 4.99 });
     onEvent?.("checkout");
     setPaying(true);
@@ -183,8 +194,8 @@ export default function StoryGenerator({ format, lang, onLangChange, onBack, onH
         body: JSON.stringify({
           code: getFamilyCode(), src: src.s, camp: src.c,
           story: {
-            title: storyData.title, childName: storyData.childName, story: storyData.story,
-            voiceText: storyData.voiceText, images, lang,
+            title: sd.title, childName: sd.childName, story: sd.story,
+            voiceText: sd.voiceText, images, lang,
           },
         }),
       });
@@ -501,6 +512,24 @@ export default function StoryGenerator({ format, lang, onLangChange, onBack, onH
             <p style={{ margin: 0, fontSize: 12, color: "#cbbcf2", textAlign: "center", lineHeight: 1.5 }}>
               {t(lang, "renewNote")} <a href="/usloviya" style={{ color: "#ffd93d" }}>{t(lang, "terms")}</a>.
             </p>
+            {giftOn && lang === "bg" && !isStoreApp() && lastStory && (
+              <>
+                <div className="gift-or"><span>или</span></div>
+                <button className="gift-trial" disabled={paying} onClick={async () => {
+                  // The pictures were drawn already: the same prompts come back
+                  // from the image cache, nothing is drawn again.
+                  const prompts = (lastStory.imagePrompts ?? []).slice(0, 3);
+                  const urls = await Promise.all(prompts.map((pr) => pr
+                    ? fetch("/api/generate-image", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: pr }) })
+                      .then((r) => r.json()).then((d) => (d.url as string) || null).catch(() => null)
+                    : Promise.resolve(null)));
+                  startGift(urls.filter((u): u is string => !!u), lastStory);
+                }}>
+                  🎁 Запази приказката на {lastStory.childName} за {GIFT_PRICE}
+                </button>
+                <p style={{ margin: 0, fontSize: 13, color: "#e4d8ff", textAlign: "center" }}>Плащаш веднъж, без абонамент. С гласа на Аура и картинките.</p>
+              </>
+            )}
             {payError && (
               <p style={{ fontSize: 13, color: "#ff9a9a", margin: 0, textAlign: "center" }}>{payError}</p>
             )}
