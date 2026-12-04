@@ -16,7 +16,8 @@ export function isVariant(v: unknown): v is KoledaVariant {
 }
 
 // "checkout": a pay button pressed on the paywall or under the story.
-export const AB_EVENTS = ["view", "click", "story", "paywall", "checkout"] as const;
+// "offer" (04.12.2026): the offer under the finished story came into view.
+export const AB_EVENTS = ["view", "click", "story", "offer", "paywall", "checkout"] as const;
 export type AbEvent = (typeof AB_EVENTS)[number];
 
 // Where the visitor came from (src/lib/source.ts): the Google ad or the rest.

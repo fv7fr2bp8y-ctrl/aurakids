@@ -36,7 +36,7 @@ const PLOTS: (Theme & { img: string })[] = [
 // Christmas Eve, 00:00 in Sofia (UTC+2).
 const XMAS_EVE = Date.UTC(2026, 11, 23, 22, 0, 0);
 
-function track(variant: KoledaVariant, e: "view" | "click" | "story" | "paywall" | "checkout", preview: boolean) {
+function track(variant: KoledaVariant, e: "view" | "click" | "story" | "offer" | "paywall" | "checkout", preview: boolean) {
   if (preview) return;
   try {
     fetch("/api/ab", {
@@ -217,10 +217,16 @@ export default function KoledaApp({ variant, preview, layout = 1 }: { variant: K
             <h1 className="kl-a-h1">Коледна приказка, в която <em>твоето дете</em> е героят</h1>
             {layout === 1 ? (
               <>
-                {/* 01.12.2026: the name first, and the story's title changes as it is typed. */}
+                {/* 01.12.2026: the name first, and the story's title changes as it is typed.
+                    04.12.2026: the button right under the name, the picture after it, so the
+                    button is on the first screen of an iPhone too. */}
                 <label className="kl-ask" htmlFor="kl-name">Как се казва детето?</label>
                 <NameField id="kl-name" value={name} onChange={setName} onEnter={() => start(PLOTS[0])} />
                 {nameError}
+                <button className="kl-cta gold" onClick={() => start(PLOTS[0])}>
+                  ✨ {shown ? `Направи приказката на ${shown}` : "Направи приказка за детето си"}
+                </button>
+                <p className="kl-trust kl-trust-a">Безплатно · Без регистрация</p>
                 <div className="kl-book">
                   <img src="/koleda/bell-2.jpg" alt="Дете намира златно звънче в снежната гора" />
                   <div className="kl-book-txt">
@@ -229,10 +235,6 @@ export default function KoledaApp({ variant, preview, layout = 1 }: { variant: K
                     <p>Три картинки, нарисувани точно за тази приказка, и глас, който я разказва. Готова е за около минута.</p>
                   </div>
                 </div>
-                <button className="kl-cta gold" onClick={() => start(PLOTS[0])}>
-                  ✨ {shown ? `Направи приказката на ${shown}` : "Направи приказка за детето си"}
-                </button>
-                <p className="kl-trust kl-trust-a">Безплатно · Без регистрация</p>
               </>
             ) : (
               <>

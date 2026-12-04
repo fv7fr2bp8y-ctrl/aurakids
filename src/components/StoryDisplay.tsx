@@ -29,6 +29,8 @@ export interface StoryOffer {
   paying: boolean;
   error: string;
   onStart: (plan: "year" | "month") => void;
+  // Called once when the offer card comes into view (the /koleda counters).
+  onSeen?: () => void;
   // One-time gift story (30.11.2026); when set it replaces the subscription card.
   gift?: { price: string; onBuy: (images: string[]) => void };
 }
@@ -55,6 +57,7 @@ function GiftCard({ offer, name, images }: { offer: StoryOffer; name: string; im
       if (entries.some((x) => x.isIntersecting)) {
         sendEvent("gift_view");
         trackEvent("gift_view");
+        offer.onSeen?.();
         io.disconnect();
       }
     }, { threshold: 0.4 });
@@ -104,6 +107,7 @@ function OfferCard({ offer, name, lang }: { offer: StoryOffer; name: string; lan
       if (entries.some((x) => x.isIntersecting)) {
         sendEvent("offer_view");
         trackEvent("offer_view");
+        offer.onSeen?.();
         io.disconnect();
       }
     }, { threshold: 0.4 });
@@ -256,8 +260,10 @@ export default function StoryDisplay({ story, lang: langProp, onBack, onHome, of
   const endActions = (
     <>
           <button className="cta" onClick={onBack}><Sparkle size={18} /> {t(lang, "newStoryBtn")}</button>
-          {/* Variant C (29.11.2026): offer to keep the story on every device. */}
-          {!canSignIn ? null : !account ? (
+          {/* Variant C (29.11.2026): offer to keep the story on every device.
+              04.12.2026: hidden while the gift is offered, because "keep it
+              free with Google" sat right under "keep it forever for 4,99 €". */}
+          {!canSignIn || offer?.gift ? null : !account ? (
             <div className="gsi-save">
               <b>{t(lang, "gSaveTitle").replace("{name}", story.childName)}</b>
               <span>{t(lang, "gSaveText")}</span>

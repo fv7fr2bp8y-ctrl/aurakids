@@ -43,7 +43,7 @@ interface StoryGeneratorProps {
   // Landing pages (e.g. /koleda) arrive with the world chosen and maybe the
   // name typed: the creator then only asks what is still missing.
   preset?: { name?: string; theme: { id: string; label: string; description: string } };
-  onEvent?: (e: "story" | "paywall" | "checkout") => void;
+  onEvent?: (e: "story" | "offer" | "paywall" | "checkout") => void;
   // Name typed on the portal: the creator opens on the next step with it.
   startName?: string;
 }
@@ -455,6 +455,7 @@ export default function StoryGenerator({ format, lang, onLangChange, onBack, onH
       yearMonthly: money(Math.floor((p.year / 12) * 100) / 100, p.currency),
       paying, error: payError,
       onStart: (pl: "year" | "month") => { setPlan(pl); startCheckout(pl); },
+      onSeen: () => onEvent?.("offer"),
       // Gift story, one-time 4,99 €, on the web in Bulgarian until 24.12.
       gift: !isStoreApp() && lang === "bg" && giftOn
         ? { price: GIFT_PRICE, onBuy: (images: string[]) => startGift(images) }
