@@ -119,7 +119,7 @@ export default function NightApp({ preview }: { preview: boolean }) {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: getFamilyCode(), plan, src: getSource().s, camp: getSource().c }),
+        body: JSON.stringify({ code: getFamilyCode(), plan, src: getSource().s, camp: getSource().c, lang: "bg", back: "/prikazki-za-leka-nosht" }),
       });
       const data = await res.json();
       if (data.url) { window.location.href = data.url; return; }
@@ -206,6 +206,7 @@ export default function NightApp({ preview }: { preview: boolean }) {
                 <button type="button" role="radio" aria-checked={plan === "year"} onClick={() => setPlan("year")}><b>39,99 €</b>на година</button>
               </div>
               <button type="button" className="nt-trial" onClick={subscribe} disabled={paying}>{paying ? "Отваряме плащането…" : "Започни 7 дни безплатно"}</button>
+              <p className="nt-card">Ще поискаме карта, но днес не се плаща нищо. Спираш по всяко време от „Моята библиотека“.</p>
               <p className="nt-note">След 7 дни се плаща {plan === "year" ? "39,99 € на година" : "4,99 € на месец"}, ако не го спреш. До 30 приказки на месец. <a href="/usloviya">Условия</a></p>
               {payErr && <p className="kl-err" role="alert">Плащането не се отвори. Опитай пак след малко.</p>}
             </div>

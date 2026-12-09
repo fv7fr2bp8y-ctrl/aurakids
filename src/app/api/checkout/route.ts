@@ -6,6 +6,8 @@ import { PLANS, TRIAL_DAYS, getPriceId, stripe, type Plan, siteOrigin } from "@/
 //   no plan               → the old one-time "Пълен достъп" (STRIPE_PRICE_ID),
 //                           kept so the current paywall keeps working.
 const CODE = /^[A-Z0-9-]{8,40}$/;
+const LOCALES = new Set(["bg", "en", "de", "fr", "ru"]);
+const BACK = /^\/[a-z0-9-]{0,60}$/;
 
 // GET = public prices for the paywall + a configuration self-check (booleans only).
 export async function GET() {
@@ -38,7 +40,11 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    const { code: raw, plan: rawPlan, src: rawSrc, camp: rawCamp } = await req.json();
+    const { code: raw, plan: rawPlan, src: rawSrc, camp: rawCamp, lang: rawLang, back: rawBack } = await req.json();
+    // Stripe page in the visitor's language (it was "auto", which showed English
+    // on many Bulgarian phones), and back to the page they came from on cancel.
+    const locale = LOCALES.has(String(rawLang)) ? String(rawLang) : "auto";
+    const back = typeof rawBack === "string" && BACK.test(rawBack) ? rawBack : "/";
     // Where the visitor came from (src/lib/source.ts), so trials and payments
     // from the Google ad can be told apart in Stripe. Short labels only.
     const src = String(rawSrc || "other").toLowerCase().replace(/[^a-z0-9_.-]/g, "").slice(0, 40) || "other";
@@ -52,12 +58,13 @@ export async function POST(req: NextRequest) {
     const origin = siteOrigin(req.nextUrl.origin);
     const form: Record<string, string> = {
       success_url: `${origin}/api/unlock?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/?canceled=1`,
+      cancel_url: `${origin}${back}?canceled=1`,
       "metadata[code]": code,
       "metadata[src]": src,
       ...(camp ? { "metadata[camp]": camp } : {}),
       client_reference_id: code,
-      locale: "auto",
+      "metadata[page]": back,
+      locale,
       "line_items[0][quantity]": "1",
     };
 

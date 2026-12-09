@@ -24,6 +24,7 @@
 .nt-plans button { min-height: 62px; border-radius: 14px; border: 1.5px solid rgba(255,255,255,.25); background: transparent; color: #e4d8ff; font: inherit; font-size: 14px; cursor: pointer; }
 .nt-plans b { display: block; font-size: 18px; color: #fff; }
 .nt-plans [aria-checked="true"] { border-color: #ffc847; background: rgba(255,200,71,.12); }
+.nt .nt-card { margin: 8px 0 0; font-size: 14px; line-height: 1.4; color: #f3ecd8; text-align: center; }
 .nt-trial { min-height: 56px; border-radius: 16px; border: 1.5px solid #ffc847; background: transparent; color: #ffc847; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
 .nt .nt-note { font-size: 13px; color: #cbbcf2; }
 .nt-note a { color: #ffc847; text-decoration: underline; }

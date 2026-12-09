@@ -233,7 +233,7 @@ export default function StoryGenerator({ format, lang, onLangChange, onBack, onH
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: getFamilyCode(), plan, src: getSource().s, camp: getSource().c }),
+        body: JSON.stringify({ code: getFamilyCode(), plan, src: getSource().s, camp: getSource().c, lang, back: window.location.pathname }),
       });
       const data = await res.json();
       if (data.url) { window.location.href = data.url; return; }
