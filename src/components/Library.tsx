@@ -32,6 +32,7 @@ export default function Library({ lang, onBack, onNew }: LibraryProps) {
   const [restoreCode, setRestoreCode] = useState("");
   const [syncing, setSyncing] = useState(false);
   const [hasSub, setHasSub] = useState(false);
+  const [cardBy, setCardBy] = useState<number | null>(null);
   const account = useAccount();
   const canSignIn = useSignInAvailable();
 
@@ -47,6 +48,7 @@ export default function Library({ lang, onBack, onNew }: LibraryProps) {
         setSubStore(d?.store === "play" ? "play" : "web");
         // Inside the Play app we never link to the web payment pages.
         setHasSub(sub && (d?.store === "play" || !isStoreApp()));
+        if (d?.needsCard && d?.trialEnd && !isStoreApp()) setCardBy(Number(d.trialEnd));
       }).catch(() => {});
   }, []);
 
@@ -180,6 +182,12 @@ export default function Library({ lang, onBack, onNew }: LibraryProps) {
         )}
 
         {/* Subscribers: cancel / change card in the Stripe portal, always visible. */}
+        {hasSub && cardBy && (
+          <div className="lib-card-ask" role="status">
+            <p>{t(lang, "trialEndsOn").replace("{d}", new Date(cardBy * 1000).toLocaleDateString(lang === "en" ? "en-GB" : lang, { day: "numeric", month: "long" }))}</p>
+            <button className="gift-trial" onClick={openPortal}>{t(lang, "trialAddCard")}</button>
+          </div>
+        )}
         {hasSub && (
           <div style={{ display: "flex", justifyContent: "flex-end", paddingTop: 12 }}>
             <button className="lib-restore-btn" onClick={openPortal}>{t(lang, "manageSub")}</button>

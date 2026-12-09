@@ -93,7 +93,7 @@ function GiftCard({ offer, name, images }: { offer: StoryOffer; name: string; im
       <button type="button" className="gift-trial" onClick={() => offer.onStart("year")} disabled={offer.paying}>
         Нова приказка всяка вечер: 7 дни безплатно
       </button>
-      <p className="offer-note">Днес не плащаш нищо. После {offer.year} на година, ако не го спреш.</p>
+      <p className="offer-note">Само с имейл, без карта. После {offer.year} на година, ако добавиш карта.</p>
     </div>
   );
 }

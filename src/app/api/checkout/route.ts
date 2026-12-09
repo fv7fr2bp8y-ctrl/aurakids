@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { PLANS, TRIAL_DAYS, getPriceId, stripe, type Plan, siteOrigin } from "@/lib/billing";
+import { PLANS, TRIAL_DAYS, getPriceId, stripe, type Plan, siteOrigin, readSub } from "@/lib/billing";
 
 // Stripe Checkout tied to the visitor's family code.
-//   plan "month" | "year" → subscription with a 7-day trial (card required)
+//   plan "month" | "year" → subscription with a 7-day trial, email only, no card
+//                           (a family code that already had a trial pays from day one)
 //   no plan               → the old one-time "Пълен достъп" (STRIPE_PRICE_ID),
 //                           kept so the current paywall keeps working.
 const CODE = /^[A-Z0-9-]{8,40}$/;
@@ -71,14 +72,24 @@ export async function POST(req: NextRequest) {
     if (plan) {
       form.mode = "subscription";
       form["line_items[0][price]"] = await getPriceId(plan);
-      form["subscription_data[trial_period_days]"] = String(TRIAL_DAYS);
+      // One free trial per family code: after it (ended, canceled or paid) the
+      // next checkout asks for the card and charges the first period.
+      const prior = await readSub(code).catch(() => null);
+      const firstTrial = !prior;
+      if (firstTrial) form["subscription_data[trial_period_days]"] = String(TRIAL_DAYS);
       form["subscription_data[metadata][code]"] = code;
       form["subscription_data[metadata][app]"] = "aurakids";
       form["subscription_data[metadata][src]"] = src;
       if (camp) form["subscription_data[metadata][camp]"] = camp;
-      // If the card is never confirmed, end the trial instead of billing.
-      form["subscription_data[trial_settings][end_behavior][missing_payment_method]"] = "cancel";
-      form.payment_method_collection = "always";
+      // 09.12.2026 (Spas): the trial starts with an email only. If no card is
+      // added by the end of the trial, the subscription is canceled, nothing is
+      // charged and access stops (activeSub refreshes it from Stripe).
+      if (firstTrial) {
+        form["subscription_data[trial_settings][end_behavior][missing_payment_method]"] = "cancel";
+        form.payment_method_collection = "if_required";
+      } else {
+        form.payment_method_collection = "always";
+      }
     } else {
       const price = process.env.STRIPE_PRICE_ID;
       if (!price) return NextResponse.json({ error: "payments not configured" }, { status: 503 });

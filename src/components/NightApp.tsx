@@ -206,8 +206,8 @@ export default function NightApp({ preview }: { preview: boolean }) {
                 <button type="button" role="radio" aria-checked={plan === "year"} onClick={() => setPlan("year")}><b>39,99 €</b>на година</button>
               </div>
               <button type="button" className="nt-trial" onClick={subscribe} disabled={paying}>{paying ? "Отваряме плащането…" : "Започни 7 дни безплатно"}</button>
-              <p className="nt-card">Ще поискаме карта, но днес не се плаща нищо. Спираш по всяко време от „Моята библиотека“.</p>
-              <p className="nt-note">След 7 дни се плаща {plan === "year" ? "39,99 € на година" : "4,99 € на месец"}, ако не го спреш. До 30 приказки на месец. <a href="/usloviya">Условия</a></p>
+              <p className="nt-card">Само с имейл, без карта. След 7 дни решаваш дали да продължиш.</p>
+              <p className="nt-note">Ако след 7 дни добавиш карта: {plan === "year" ? "39,99 € на година" : "4,99 € на месец"}. До 30 приказки на месец. <a href="/usloviya">Условия</a></p>
               {payErr && <p className="kl-err" role="alert">Плащането не се отвори. Опитай пак след малко.</p>}
             </div>
           )}

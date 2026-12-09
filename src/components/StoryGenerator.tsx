@@ -508,7 +508,7 @@ export default function StoryGenerator({ format, lang, onLangChange, onBack, onH
             <button className="cta" onClick={() => startCheckout()} disabled={paying} style={{ marginTop: 8 }}>
               <Sparkle size={18} /> {paying ? "…" : t(lang, "trialCta")}
             </button>
-            <p style={{ margin: 0, fontSize: 13, color: "#e4d8ff", textAlign: "center" }}>{t(lang, "trialNote")}</p>
+            <p style={{ margin: 0, fontSize: 13, color: "#e4d8ff", textAlign: "center" }}>{t(lang, isStoreApp() ? "trialNotePlay" : "trialNote")}</p>
             <p style={{ margin: 0, fontSize: 12, color: "#cbbcf2", textAlign: "center", lineHeight: 1.5 }}>
               {t(lang, "renewNote")} <a href="/usloviya" style={{ color: "#ffd93d" }}>{t(lang, "terms")}</a>.
             </p>
