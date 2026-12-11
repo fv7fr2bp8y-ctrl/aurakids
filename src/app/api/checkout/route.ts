@@ -8,7 +8,7 @@ import { PLANS, TRIAL_DAYS, getPriceId, stripe, type Plan, siteOrigin, readSub }
 //                           kept so the current paywall keeps working.
 const CODE = /^[A-Z0-9-]{8,40}$/;
 const LOCALES = new Set(["bg", "en", "de", "fr", "ru"]);
-const BACK = /^\/[a-z0-9-]{0,60}$/;
+const BACK = /^\/(?:[a-z0-9-]{1,60}(?:\/[a-z0-9-]{1,60})?)?$/;
 
 // GET = public prices for the paywall + a configuration self-check (booleans only).
 export async function GET() {

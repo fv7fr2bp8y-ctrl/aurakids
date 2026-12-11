@@ -6,6 +6,7 @@ import Link from "next/link";
 import StoryGenerator from "@/components/StoryGenerator";
 import Footer from "@/components/Footer";
 import { NIKI_TEXT, type NightEvent } from "@/lib/nightStory";
+import { NIGHT_PATHS, NIGHT_TEXT, type NightLang } from "@/lib/nightPages";
 import { getFamilyCode } from "@/lib/library";
 import { isStoreApp } from "@/lib/demo";
 import { isNameClean } from "@/lib/nameFilter";
@@ -17,17 +18,6 @@ import "./night.css";
 // Bedtime landing page (08.12.2026, variant A chosen by Spas): one ready story
 // and one Play button; the offer to make one with the child's name comes after.
 
-const STORIES = [
-  { id: "niki", title: "Ники и малката звезда", img: "/leka-nosht/niki-1.jpg", src: "/leka-nosht/niki.mp3", dur: 354 },
-  { id: "mila", title: "Звънчето на Мила", img: "/leka-nosht/mila.jpg", src: "/leka-nosht/mila.mp3", dur: 372 },
-  { id: "yana", title: "Писмото на Яна", img: "/leka-nosht/yana.jpg", src: "/leka-nosht/yana.mp3", dur: 349 },
-] as const;
-
-const THEME = {
-  id: "night-star", label: "Малката звезда",
-  description: "Тиха зимна приказка за лека нощ: детето намира паднала малка звезда, стопля я и с помощта на горски животни я връща на небето, а накрая спокойно заспива",
-};
-
 // Where the text shows the second and third pictures (paragraph numbers).
 const PIC_MID = NIKI_TEXT.findIndex((p) => p.startsWith("Ники тръгна след зайчето"));
 const PIC_END = NIKI_TEXT.findIndex((p) => p.startsWith("Над хълма светеше"));
@@ -37,7 +27,9 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
 const PlayIcon = () => <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>;
 const PauseIcon = () => <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z" /></svg>;
 
-export default function NightApp({ preview }: { preview: boolean }) {
+export default function NightApp({ preview, lang = "bg", text = NIKI_TEXT }: { preview: boolean; lang?: NightLang; text?: string[] }) {
+  const x = NIGHT_TEXT[lang];
+  const STORIES = x.stories;
   const au = useRef<HTMLAudioElement | null>(null);
   const sent = useRef<Set<string>>(new Set());
   const [cur, setCur] = useState(0);
@@ -63,7 +55,7 @@ export default function NightApp({ preview }: { preview: boolean }) {
       fetch("/api/nosht", {
         method: "POST", keepalive: true,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ e, s: sourceBucket() }),
+        body: JSON.stringify({ e, s: sourceBucket(), l: lang }),
       }).catch(() => {});
     } catch { /* counting must never break the page */ }
   };
@@ -98,14 +90,21 @@ export default function NightApp({ preview }: { preview: boolean }) {
     if (a) a.currentTime = Math.max(0, Math.min(story.dur - 1, a.currentTime + d));
   };
 
+  // The rest of the app (library, voice) opens in the language of this page.
+  const keepLang = () => {
+    if (lang === "bg") return;
+    try { localStorage.setItem("ak-lang", lang); } catch { /* storage blocked */ }
+  };
+
   const nameOk = isNameClean(name);
   const shown = nameOk ? name.trim() : "";
   const make = () => {
     if (name.trim() && !nameOk) return;
     au.current?.pause();
     count("click");
-    trackEvent("night_cta_click", { src: sourceBucket() });
+    trackEvent("night_cta_click", { lang, src: sourceBucket() });
     setCur(0); setT(0); setBegun(false); setEnded(false);
+    keepLang();
     setMaking(true);
     window.scrollTo(0, 0);
   };
@@ -113,11 +112,11 @@ export default function NightApp({ preview }: { preview: boolean }) {
   // Shared by the book screen after the end and by the section below the player.
   const nameForm = (
     <>
-      <input className="kl-input" type="text" value={name} maxLength={20} placeholder="Името на детето" aria-label="Името на детето"
+      <input className="kl-input" type="text" value={name} maxLength={20} placeholder={x.namePh} aria-label={x.namePh}
         onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && make()} />
-      {name.trim() && !nameOk ? <p className="kl-err">Избери друго име, моля.</p> : null}
-      <button type="button" className="kl-cta gold" onClick={make}>{shown ? `Направи приказката на ${shown}` : "Направи приказката"}</button>
-      <p className="kl-trust">Първата е безплатна, без регистрация</p>
+      {name.trim() && !nameOk ? <p className="kl-err">{x.badName}</p> : null}
+      <button type="button" className="kl-cta gold" onClick={make}>{x.makeFor(shown)}</button>
+      <p className="kl-trust">{x.freeNote}</p>
     </>
   );
 
@@ -125,12 +124,13 @@ export default function NightApp({ preview }: { preview: boolean }) {
     count("checkout");
     trackEvent("begin_checkout", { plan, currency: "EUR", value: plan === "year" ? 39.99 : 4.99 });
     au.current?.pause();
+    keepLang();
     setPaying(true); setPayErr(false);
     try {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: getFamilyCode(), plan, src: getSource().s, camp: getSource().c, lang: "bg", back: "/prikazki-za-leka-nosht" }),
+        body: JSON.stringify({ code: getFamilyCode(), plan, src: getSource().s, camp: getSource().c, lang, back: NIGHT_PATHS[lang] }),
       });
       const data = await res.json();
       if (data.url) { window.location.href = data.url; return; }
@@ -145,8 +145,8 @@ export default function NightApp({ preview }: { preview: boolean }) {
   if (making) {
     return (
       <main className="flex flex-col min-h-screen">
-        <StoryGenerator format="story" lang="bg" onLangChange={() => {}}
-          preset={{ name, theme: THEME }} onEvent={count}
+        <StoryGenerator format="story" lang={lang} onLangChange={() => {}}
+          preset={{ name, theme: x.theme }} onEvent={count}
           onBack={() => setMaking(false)} onHome={() => setMaking(false)} />
       </main>
     );
@@ -159,41 +159,41 @@ export default function NightApp({ preview }: { preview: boolean }) {
           <Link className="kl-brand" href="/">AuraKids</Link>
           {ended ? (
             <div className="nt-end">
-              <h1>Следващата приказка е за <em>{shown || "твоето дете"}</em></h1>
+              <h1>{x.nextFor} <em>{shown || x.yourChild}</em></h1>
               <div className="nt-book">
                 <img src="/leka-nosht/korica.jpg" alt="" />
                 <div>
-                  <small>Приказка за лека нощ</small>
-                  <b className={!shown ? "empty" : shown.length > 9 ? "long" : undefined}>{shown || "Името на детето"}</b>
+                  <small>{x.coverTop}</small>
+                  <b className={!shown ? "empty" : shown.length > 9 ? "long" : undefined}>{shown || x.namePh}</b>
                   <small>AuraKids</small>
                 </div>
               </div>
               {nameForm}
-              <button type="button" className="nt-again" onClick={() => toggle(cur)}><PlayIcon />Чуй пак „{story.title}“</button>
+              <button type="button" className="nt-again" onClick={() => toggle(cur)}><PlayIcon />{x.again(story.title)}</button>
             </div>
           ) : (
             <>
-              <h1 className="kl-a-h1">Приказка за <em>лека нощ</em>.<br />Само я пусни.</h1>
-              <div className="nt-art"><img src={story.img} alt={cur === 0 ? "Ники гледа падащата звезда през прозореца" : story.title} /></div>
+              <h1 className="kl-a-h1">{x.h1[0]}<em>{x.h1[1]}</em>{x.h1[2]}<br />{x.h1b}</h1>
+              <div className="nt-art"><img src={story.img} alt={cur === 0 ? x.alt : story.title} /></div>
               <div className="nt-title">
                 <b>{story.title}</b>
-                <span>Коледна приказка, разказана на глас</span>
+                <span>{x.kind}</span>
               </div>
               {!begun ? (
                 <>
-                  <button type="button" className="kl-cta gold nt-play" onClick={() => toggle(0)}><PlayIcon />Пусни приказката</button>
-                  <p className="kl-trust">6 минути · Безплатно · Без регистрация</p>
+                  <button type="button" className="kl-cta gold nt-play" onClick={() => toggle(0)}><PlayIcon />{x.play}</button>
+                  <p className="kl-trust">{x.playNote}</p>
                 </>
               ) : (
                 <div className="nt-player">
                   <div className="kl-audio-bar"><i style={{ width: `${Math.min(100, (t / story.dur) * 100)}%` }} /></div>
                   <div className="kl-audio-row"><span>{fmt(t)}</span><span>{fmt(story.dur)}</span></div>
                   <div className="nt-ctrl">
-                    <button type="button" onClick={() => skip(-15)} aria-label="15 секунди назад">−15</button>
-                    <button type="button" className="pp" onClick={() => toggle(cur)} aria-label={on ? "Спри" : "Пусни"}>{on ? <PauseIcon /> : <PlayIcon />}</button>
-                    <button type="button" onClick={() => skip(15)} aria-label="15 секунди напред">+15</button>
+                    <button type="button" onClick={() => skip(-15)} aria-label={x.back15}>−15</button>
+                    <button type="button" className="pp" onClick={() => toggle(cur)} aria-label={on ? x.pause : x.start}>{on ? <PauseIcon /> : <PlayIcon />}</button>
+                    <button type="button" onClick={() => skip(15)} aria-label={x.fwd15}>+15</button>
                   </div>
-                  {audioErr && <p className="kl-err" role="alert">Звукът не тръгна. Провери интернета и опитай пак.</p>}
+                  {audioErr && <p className="kl-err" role="alert">{x.audioErr}</p>}
                 </div>
               )}
             </>
@@ -223,8 +223,8 @@ export default function NightApp({ preview }: { preview: boolean }) {
         <div className="kl-col">
           {(!ended || lowForm) && (
             <>
-              <h2>А утре вечер героят да е <em>твоето дете</em>?</h2>
-              <p className="kl-lead">Напиши името и ще направим нова приказка с него, с картинки и глас.</p>
+              <h2>{x.makeH[0]}<em>{x.makeH[1]}</em>{x.makeH[2]}</h2>
+              <p className="kl-lead">{x.makeLead}</p>
               {nameForm}
             </>
           )}
@@ -232,47 +232,47 @@ export default function NightApp({ preview }: { preview: boolean }) {
           {/* No Stripe inside the Play apps. */}
           {!store && (
             <div className="nt-sub">
-              <b>Нова приказка всяка вечер</b>
-              <p>7 дни безплатно. Днес не плащаш нищо.</p>
-              <div className="nt-plans" role="radiogroup" aria-label="План">
-                <button type="button" role="radio" aria-checked={plan === "month"} onClick={() => setPlan("month")}><b>4,99 €</b>на месец</button>
-                <button type="button" role="radio" aria-checked={plan === "year"} onClick={() => setPlan("year")}><b>39,99 €</b>на година</button>
+              <b>{x.subH}</b>
+              <p>{x.subP}</p>
+              <div className="nt-plans" role="radiogroup" aria-label={x.plan}>
+                <button type="button" role="radio" aria-checked={plan === "month"} onClick={() => setPlan("month")}><b>{x.priceM}</b>{x.perMonth}</button>
+                <button type="button" role="radio" aria-checked={plan === "year"} onClick={() => setPlan("year")}><b>{x.priceY}</b>{x.perYear}</button>
               </div>
-              <button type="button" className="nt-trial" onClick={subscribe} disabled={paying}>{paying ? "Отваряме плащането…" : "Започни 7 дни безплатно"}</button>
-              <p className="nt-card">Само с имейл, без карта. След 7 дни решаваш дали да продължиш.</p>
-              <p className="nt-note">Ако след 7 дни добавиш карта: {plan === "year" ? "39,99 € на година" : "4,99 € на месец"}. До 30 приказки на месец. <a href="/usloviya">Условия</a></p>
-              {payErr && <p className="kl-err" role="alert">Плащането не се отвори. Опитай пак след малко.</p>}
+              <button type="button" className="nt-trial" onClick={subscribe} disabled={paying}>{paying ? x.opening : x.trial}</button>
+              <p className="nt-card">{x.card}</p>
+              <p className="nt-note">{x.after(plan === "year" ? `${x.priceY} ${x.perYear}` : `${x.priceM} ${x.perMonth}`)} <a href="/usloviya">{x.terms}</a></p>
+              {payErr && <p className="kl-err" role="alert">{x.payErr}</p>}
             </div>
           )}
         </div>
       </section>
 
-      <section className="nt-more">
+      {STORIES.length > 1 && <section className="nt-more">
         <div className="kl-col">
-          <h2>Още приказки за слушане</h2>
+          <h2>{x.more}</h2>
           {STORIES.map((s, i) => i === 0 && cur === 0 ? null : (
-            <button key={s.id} type="button" className="nt-row" onClick={() => toggle(i)} aria-label={`${i === cur && on ? "Спри" : "Пусни"} ${s.title}`}>
+            <button key={s.id} type="button" className="nt-row" onClick={() => toggle(i)} aria-label={`${i === cur && on ? x.pause : x.start} ${s.title}`}>
               <img src={s.img} alt="" loading="lazy" />
-              <span><b>{s.title}</b>{i === cur && begun ? `${fmt(t)} от ${fmt(s.dur)}` : `${fmt(s.dur)} мин`}</span>
+              <span><b>{s.title}</b>{i === cur && begun ? `${fmt(t)} ${x.of} ${fmt(s.dur)}` : `${fmt(s.dur)} ${x.min}`}</span>
               <i>{i === cur && on ? <PauseIcon /> : <PlayIcon />}</i>
             </button>
           ))}
         </div>
-      </section>
+      </section>}
 
       <article className="nt-text">
         <div className="kl-col">
-          <h2>Ники и малката звезда</h2>
-          {NIKI_TEXT.map((p, i) => (
+          <h2>{STORIES[0].title}</h2>
+          {text.map((p, i) => (
             <div key={i}>
-              {i === PIC_MID && <img src="/leka-nosht/niki-2.jpg" alt="Ники върви по снежния хълм със зайче и сова" loading="lazy" />}
-              {i === PIC_END && <img src="/leka-nosht/niki-3.jpg" alt="Ники в леглото гледа звездата през прозореца" loading="lazy" />}
+              {i === PIC_MID && <img src="/leka-nosht/niki-2.jpg" alt={x.altMid} loading="lazy" />}
+              {i === PIC_END && <img src="/leka-nosht/niki-3.jpg" alt={x.altEnd} loading="lazy" />}
               <p>{p}</p>
             </div>
           ))}
         </div>
       </article>
-      <Footer lang="bg" />
+      <Footer lang={lang} />
     </main>
   );
 }

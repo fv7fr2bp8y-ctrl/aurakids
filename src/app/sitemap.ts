@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { NIGHT_HREFLANG, NIGHT_LANGS, NIGHT_PATHS } from "@/lib/nightPages";
 import { INTL_LANGS, PATHS, hreflang, type IntlKind } from "@/lib/intlPages";
 
 // Public pages for Google Search Console (aurakids.fun is the verified property).
@@ -15,7 +16,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${BASE}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
     { url: `${BASE}/prikazki`, lastModified: now, changeFrequency: "weekly", priority: 0.9, alternates: langs("main") },
-    { url: `${BASE}/prikazki-za-leka-nosht`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    ...NIGHT_LANGS.map((l) => ({
+      url: `${BASE}${NIGHT_PATHS[l]}`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.9,
+      alternates: { languages: Object.fromEntries(Object.entries(NIGHT_HREFLANG).map(([k, p]) => [k, `${BASE}${p}`])) },
+    })),
     { url: `${BASE}/komiksi`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${BASE}/koleda`, lastModified: now, changeFrequency: "weekly", priority: 0.9, alternates: langs("xmas") },
     { url: `${BASE}/usloviya`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
