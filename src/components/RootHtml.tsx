@@ -107,7 +107,7 @@ export default function RootHtml({
       <body className="min-h-full flex flex-col">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
         <ServiceWorker />
-        <ConsentBanner />
+        <ConsentBanner lang={lang} />
         <AgeGate />
         <ThanksTracker />
         {children}

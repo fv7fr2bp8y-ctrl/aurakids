@@ -4,6 +4,7 @@ import {
   LANG_NAMES, OG_LOCALE, PATHS, TEXT, hreflang, playUrl,
   type IntlKind, type IntlLang,
 } from "@/lib/intlPages";
+import { privacyUrl, termsUrl } from "@/lib/legal";
 import "./koleda.css";
 
 // Search page in English, German, French or Russian (01.12.2026), rendered
@@ -77,7 +78,7 @@ export default function IntlPage({ lang, kind }: { lang: IntlLang; kind: IntlKin
               : <a key={l} href={PATHS[kind][l]} hrefLang={l} lang={l}>{LANG_NAMES[l]}</a>)}
           </nav>
           <p>{tx.footer}</p>
-          <p className="intl-small">© 2026 AuraKids · aurakids.fun · <a href="/privacy">Privacy</a> · <a href="/usloviya">Terms</a></p>
+          <p className="intl-small">© 2026 AuraKids · aurakids.fun · <a href={privacyUrl(lang)}>{lang === "de" ? "Datenschutz" : "Privacy"}</a> · <a href={termsUrl(lang)}>{lang === "de" ? "Impressum und Bedingungen" : "Terms"}</a></p>
         </div>
       </footer>
     </main>

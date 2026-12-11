@@ -24,6 +24,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/koleda`, lastModified: now, changeFrequency: "weekly", priority: 0.9, alternates: langs("xmas") },
     { url: `${BASE}/usloviya`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
     { url: `${BASE}/privacy`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
+    { url: `${BASE}/de/agb`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
+    { url: `${BASE}/de/datenschutz`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
     ...intl,
   ];
 }

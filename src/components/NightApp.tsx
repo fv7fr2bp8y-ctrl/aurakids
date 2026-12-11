@@ -7,6 +7,7 @@ import StoryGenerator from "@/components/StoryGenerator";
 import Footer from "@/components/Footer";
 import { NIKI_TEXT, type NightEvent } from "@/lib/nightStory";
 import { NIGHT_PATHS, NIGHT_TEXT, type NightLang } from "@/lib/nightPages";
+import { termsUrl } from "@/lib/legal";
 import { getFamilyCode } from "@/lib/library";
 import { isStoreApp } from "@/lib/demo";
 import { isNameClean } from "@/lib/nameFilter";
@@ -240,7 +241,7 @@ export default function NightApp({ preview, lang = "bg", text = NIKI_TEXT }: { p
               </div>
               <button type="button" className="nt-trial" onClick={subscribe} disabled={paying}>{paying ? x.opening : x.trial}</button>
               <p className="nt-card">{x.card}</p>
-              <p className="nt-note">{x.after(plan === "year" ? `${x.priceY} ${x.perYear}` : `${x.priceM} ${x.perMonth}`)} <a href="/usloviya">{x.terms}</a></p>
+              <p className="nt-note">{x.after(plan === "year" ? `${x.priceY} ${x.perYear}` : `${x.priceM} ${x.perMonth}`)} <a href={termsUrl(lang)}>{x.terms}</a></p>
               {payErr && <p className="kl-err" role="alert">{x.payErr}</p>}
             </div>
           )}

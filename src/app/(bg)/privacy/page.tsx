@@ -85,7 +85,7 @@ export default function PrivacyPage() {
 
       <hr style={{ border: "none", borderTop: "1px solid rgba(255,255,255,0.12)", margin: "40px 0" }} />
 
-      <h2 style={{ fontSize: 22, fontWeight: 800, color: "#fff", marginBottom: 8 }}>Privacy Policy (English)</h2>
+      <h2 id="en" style={{ fontSize: 22, fontWeight: 800, color: "#fff", marginBottom: 8 }}>Privacy Policy (English)</h2>
       <p style={{ fontSize: 13, color: "rgba(237,231,246,0.6)", marginBottom: 20 }}>Last updated: December 1, 2026</p>
       <Section title="Who we are">
         AuraKids creates personalised children&apos;s stories and comics. This policy covers the
@@ -100,7 +100,7 @@ export default function PrivacyPage() {
           <li><b>Reports</b>: if you tap &quot;Report inappropriate content&quot;, we keep the reported story (text and pictures) and the reason so we can review it. We do not keep who sent it.</li>
         </ul>
       </Section>
-      <Section title="Cookies and advertising">
+      <Section title="Cookies and advertising" id="en-cookies">
         On the website we ask whether we may use Google cookies (Google Analytics and Google Ads) to
         learn which ads bring visitors and whether they tried a story or a subscription. If you decline,
         none of it loads and the site works the same. The Google Play apps do not use these cookies.

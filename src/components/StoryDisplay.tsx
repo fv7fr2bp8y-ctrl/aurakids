@@ -1,5 +1,6 @@
 "use client";
 
+import { termsUrl } from "@/lib/legal";
 import { useEffect, useRef, useState } from "react";
 import { requireAdult } from "@/lib/ageGate";
 import ReportContent from "./ReportContent";
@@ -144,7 +145,7 @@ function OfferCard({ offer, name, lang }: { offer: StoryOffer; name: string; lan
         {offer.paying ? "…" : t(lang, "trialCta")}
       </button>
       <p className="offer-note">
-        {t(lang, "offerNote")} <a href="/usloviya">{t(lang, "terms")}</a>
+        {t(lang, "offerNote")} <a href={termsUrl(lang)}>{t(lang, "terms")}</a>
       </p>
       {offer.error && <p className="offer-err">{offer.error}</p>}
     </div>

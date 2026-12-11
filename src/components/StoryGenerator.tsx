@@ -1,5 +1,6 @@
 "use client";
 
+import { termsUrl } from "@/lib/legal";
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import StoryDisplay from "./StoryDisplay";
@@ -510,7 +511,7 @@ export default function StoryGenerator({ format, lang, onLangChange, onBack, onH
             </button>
             <p style={{ margin: 0, fontSize: 13, color: "#e4d8ff", textAlign: "center" }}>{t(lang, isStoreApp() ? "trialNotePlay" : "trialNote")}</p>
             <p style={{ margin: 0, fontSize: 12, color: "#cbbcf2", textAlign: "center", lineHeight: 1.5 }}>
-              {t(lang, "renewNote")} <a href="/usloviya" style={{ color: "#ffd93d" }}>{t(lang, "terms")}</a>.
+              {t(lang, "renewNote")} <a href={termsUrl(lang)} style={{ color: "#ffd93d" }}>{t(lang, "terms")}</a>.
             </p>
             {giftOn && lang === "bg" && !isStoreApp() && lastStory && (
               <>
