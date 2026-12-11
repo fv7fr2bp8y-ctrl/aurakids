@@ -7,6 +7,7 @@ import StoryGenerator from "@/components/StoryGenerator";
 import Footer from "@/components/Footer";
 import { NIKI_TEXT, type NightEvent } from "@/lib/nightStory";
 import { NIGHT_PATHS, NIGHT_TEXT, type NightLang } from "@/lib/nightPages";
+import { WINTER } from "@/lib/nightWinter";
 import { termsUrl } from "@/lib/legal";
 import { getFamilyCode } from "@/lib/library";
 import { isStoreApp } from "@/lib/demo";
@@ -28,9 +29,10 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
 const PlayIcon = () => <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>;
 const PauseIcon = () => <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z" /></svg>;
 
-export default function NightApp({ preview, lang = "bg", text = NIKI_TEXT }: { preview: boolean; lang?: NightLang; text?: string[] }) {
+export default function NightApp({ preview, winter, lang = "bg", text = NIKI_TEXT }: { preview: boolean; winter: boolean; lang?: NightLang; text?: string[] }) {
   const x = NIGHT_TEXT[lang];
-  const STORIES = x.stories;
+  const w = WINTER[lang];
+  const STORIES = winter ? [{ ...x.stories[0], src: w.src, dur: w.dur }] : x.stories;
   const au = useRef<HTMLAudioElement | null>(null);
   const sent = useRef<Set<string>>(new Set());
   const [cur, setCur] = useState(0);
@@ -178,7 +180,7 @@ export default function NightApp({ preview, lang = "bg", text = NIKI_TEXT }: { p
               <div className="nt-art"><img src={story.img} alt={cur === 0 ? x.alt : story.title} /></div>
               <div className="nt-title">
                 <b>{story.title}</b>
-                <span>{x.kind}</span>
+                <span>{winter ? w.kind : x.kind}</span>
               </div>
               {!begun ? (
                 <>
@@ -264,7 +266,7 @@ export default function NightApp({ preview, lang = "bg", text = NIKI_TEXT }: { p
       <article className="nt-text">
         <div className="kl-col">
           <h2>{STORIES[0].title}</h2>
-          {text.map((p, i) => (
+          {(winter ? text.map((p) => p.replace(w.line[0], w.line[1])) : text).map((p, i) => (
             <div key={i}>
               {i === PIC_MID && <img src="/leka-nosht/niki-2.jpg" alt={x.altMid} loading="lazy" />}
               {i === PIC_END && <img src="/leka-nosht/niki-3.jpg" alt={x.altEnd} loading="lazy" />}
