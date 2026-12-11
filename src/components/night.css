@@ -39,3 +39,16 @@
 .nt-text p { margin: 0; font-size: 18px; line-height: 1.65; text-wrap: pretty; }
 .nt-text img { width: 100%; border-radius: 18px; display: block; margin: 8px 0 16px; }
 .nt button:focus-visible, .nt a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+/* After the end: a book cover that shows the child's name while it is typed. */
+.nt-end { display: flex; flex-direction: column; gap: 12px; }
+.nt-end h1 { margin: 4px 0 0; font-size: 26px; line-height: 1.2; font-weight: 800; text-align: center; overflow-wrap: anywhere; }
+.nt-book { width: 236px; margin: 4px auto 8px; border-radius: 6px 16px 16px 6px; overflow: hidden; background: #fbf4e6; color: #2a1052; box-shadow: 0 14px 30px rgba(0,0,0,.35); }
+.nt-book img { display: block; width: 100%; height: clamp(96px, calc(100svh - 460px), 215px); object-fit: cover; object-position: 50% 15%; }
+.nt-book div { height: 116px; padding: 12px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; text-align: center; }
+.nt-book small { font-size: 13px; }
+.nt-book b { font-size: 26px; line-height: 1.1; font-weight: 800; overflow-wrap: anywhere; }
+.nt-book .long, .nt-book .empty { font-size: 20px; }
+.nt-book .empty { color: #6b5a8a; }
+.nt-again { min-height: 48px; border: 0; background: none; color: #e4d8ff; font: inherit; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+.nt-again svg { width: 20px; height: 20px; flex: none; }
+.nt-make.after .nt-sub { margin-top: 0; padding-top: 0; border-top: 0; }

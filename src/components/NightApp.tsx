@@ -39,13 +39,13 @@ const PauseIcon = () => <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden
 
 export default function NightApp({ preview }: { preview: boolean }) {
   const au = useRef<HTMLAudioElement | null>(null);
-  const makeRef = useRef<HTMLElement | null>(null);
   const sent = useRef<Set<string>>(new Set());
   const [cur, setCur] = useState(0);
   const [on, setOn] = useState(false);
   const [t, setT] = useState(0);
   const [begun, setBegun] = useState(false);
   const [ended, setEnded] = useState(false);
+  const [lowForm, setLowForm] = useState(true);
   const [audioErr, setAudioErr] = useState(false);
   const [name, setName] = useState("");
   const [making, setMaking] = useState(false);
@@ -110,6 +110,17 @@ export default function NightApp({ preview }: { preview: boolean }) {
     window.scrollTo(0, 0);
   };
 
+  // Shared by the book screen after the end and by the section below the player.
+  const nameForm = (
+    <>
+      <input className="kl-input" type="text" value={name} maxLength={20} placeholder="Името на детето" aria-label="Името на детето"
+        onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && make()} />
+      {name.trim() && !nameOk ? <p className="kl-err">Избери друго име, моля.</p> : null}
+      <button type="button" className="kl-cta gold" onClick={make}>{shown ? `Направи приказката на ${shown}` : "Направи приказката"}</button>
+      <p className="kl-trust">Първата е безплатна, без регистрация</p>
+    </>
+  );
+
   const subscribe = async () => {
     count("checkout");
     trackEvent("begin_checkout", { plan, currency: "EUR", value: plan === "year" ? 39.99 : 4.99 });
@@ -146,33 +157,46 @@ export default function NightApp({ preview }: { preview: boolean }) {
       <section className="kl-a">
         <div className="kl-col">
           <Link className="kl-brand" href="/">AuraKids</Link>
-          <h1 className="kl-a-h1">Приказка за <em>лека нощ</em>.<br />Само я пусни.</h1>
-          <div className="nt-art"><img src={story.img} alt={cur === 0 ? "Ники гледа падащата звезда през прозореца" : story.title} /></div>
-          <div className="nt-title">
-            <b>{story.title}</b>
-            <span>Коледна приказка, разказана на глас</span>
-          </div>
-          {!begun ? (
-            <>
-              <button type="button" className="kl-cta gold nt-play" onClick={() => toggle(0)}><PlayIcon />Пусни приказката</button>
-              <p className="kl-trust">6 минути · Безплатно · Без регистрация</p>
-            </>
-          ) : (
-            <div className="nt-player">
-              <div className="kl-audio-bar"><i style={{ width: `${Math.min(100, (t / story.dur) * 100)}%` }} /></div>
-              <div className="kl-audio-row"><span>{fmt(t)}</span><span>{fmt(story.dur)}</span></div>
-              <div className="nt-ctrl">
-                <button type="button" onClick={() => skip(-15)} aria-label="15 секунди назад">−15</button>
-                <button type="button" className="pp" onClick={() => toggle(cur)} aria-label={on ? "Спри" : "Пусни"}>{on ? <PauseIcon /> : <PlayIcon />}</button>
-                <button type="button" onClick={() => skip(15)} aria-label="15 секунди напред">+15</button>
+          {ended ? (
+            <div className="nt-end">
+              <h1>Следващата приказка е за <em>{shown || "твоето дете"}</em></h1>
+              <div className="nt-book">
+                <img src="/leka-nosht/korica.jpg" alt="" />
+                <div>
+                  <small>Приказка за лека нощ</small>
+                  <b className={!shown ? "empty" : shown.length > 9 ? "long" : undefined}>{shown || "Името на детето"}</b>
+                  <small>AuraKids</small>
+                </div>
               </div>
-              {audioErr && <p className="kl-err" role="alert">Звукът не тръгна. Провери интернета и опитай пак.</p>}
-              {ended && (
-                <button type="button" className="kl-cta gold" onClick={() => makeRef.current?.scrollIntoView({ behavior: "smooth" })}>
-                  Направи такава с името на детето
-                </button>
-              )}
+              {nameForm}
+              <button type="button" className="nt-again" onClick={() => toggle(cur)}><PlayIcon />Чуй пак „{story.title}“</button>
             </div>
+          ) : (
+            <>
+              <h1 className="kl-a-h1">Приказка за <em>лека нощ</em>.<br />Само я пусни.</h1>
+              <div className="nt-art"><img src={story.img} alt={cur === 0 ? "Ники гледа падащата звезда през прозореца" : story.title} /></div>
+              <div className="nt-title">
+                <b>{story.title}</b>
+                <span>Коледна приказка, разказана на глас</span>
+              </div>
+              {!begun ? (
+                <>
+                  <button type="button" className="kl-cta gold nt-play" onClick={() => toggle(0)}><PlayIcon />Пусни приказката</button>
+                  <p className="kl-trust">6 минути · Безплатно · Без регистрация</p>
+                </>
+              ) : (
+                <div className="nt-player">
+                  <div className="kl-audio-bar"><i style={{ width: `${Math.min(100, (t / story.dur) * 100)}%` }} /></div>
+                  <div className="kl-audio-row"><span>{fmt(t)}</span><span>{fmt(story.dur)}</span></div>
+                  <div className="nt-ctrl">
+                    <button type="button" onClick={() => skip(-15)} aria-label="15 секунди назад">−15</button>
+                    <button type="button" className="pp" onClick={() => toggle(cur)} aria-label={on ? "Спри" : "Пусни"}>{on ? <PauseIcon /> : <PlayIcon />}</button>
+                    <button type="button" onClick={() => skip(15)} aria-label="15 секунди напред">+15</button>
+                  </div>
+                  {audioErr && <p className="kl-err" role="alert">Звукът не тръгна. Провери интернета и опитай пак.</p>}
+                </div>
+              )}
+            </>
           )}
           <audio ref={au} src={STORIES[0].src} preload="none"
             onPlay={() => setOn(true)} onPause={() => setOn(false)}
@@ -181,20 +205,29 @@ export default function NightApp({ preview }: { preview: boolean }) {
               if (!sent.current.has(`ga-${story.id}`)) { sent.current.add(`ga-${story.id}`); trackEvent("night_play", { story: story.id, src: sourceBucket() }); }
             }}
             onError={() => { if (begun) setAudioErr(true); }}
-            onEnded={() => { setOn(false); setEnded(true); count("end"); trackEvent("night_end", { story: story.id, src: sourceBucket() }); }}
+            onEnded={() => {
+              setOn(false); setEnded(true);
+              // Bring the book into view, unless the parent is further down
+              // (reading, or already typing the name there).
+              const top = window.scrollY < window.innerHeight / 2;
+              setLowForm(!top);
+              if (top) window.scrollTo({ top: 0, behavior: "smooth" });
+              count("end");
+              trackEvent("night_end", { story: story.id, src: sourceBucket() });
+            }}
             onTimeUpdate={(e) => { const s = e.currentTarget.currentTime; setT(s); if (s > story.dur / 2) count("half"); }} />
         </div>
       </section>
 
-      <section className="nt-make" ref={makeRef}>
+      <section className={ended && !lowForm ? "nt-make after" : "nt-make"}>
         <div className="kl-col">
-          <h2>А утре вечер героят да е <em>твоето дете</em>?</h2>
-          <p className="kl-lead">Напиши името и ще направим нова приказка с него, с картинки и глас.</p>
-          <input className="kl-input" type="text" value={name} maxLength={20} placeholder="Името на детето" aria-label="Името на детето"
-            onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && make()} />
-          {name.trim() && !nameOk ? <p className="kl-err">Избери друго име, моля.</p> : null}
-          <button type="button" className="kl-cta gold" onClick={make}>{shown ? `Направи приказката на ${shown}` : "Направи такава с името на детето"}</button>
-          <p className="kl-trust">Първата е безплатна, без регистрация</p>
+          {(!ended || lowForm) && (
+            <>
+              <h2>А утре вечер героят да е <em>твоето дете</em>?</h2>
+              <p className="kl-lead">Напиши името и ще направим нова приказка с него, с картинки и глас.</p>
+              {nameForm}
+            </>
+          )}
 
           {/* No Stripe inside the Play apps. */}
           {!store && (
