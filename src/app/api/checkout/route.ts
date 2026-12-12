@@ -65,6 +65,8 @@ export async function POST(req: NextRequest) {
       ...(camp ? { "metadata[camp]": camp } : {}),
       client_reference_id: code,
       "metadata[page]": back,
+      // Page language, so trials can be counted per language (12.12.2026).
+      "metadata[lang]": locale === "auto" ? "other" : locale,
       locale,
       "line_items[0][quantity]": "1",
     };
@@ -80,6 +82,7 @@ export async function POST(req: NextRequest) {
       form["subscription_data[metadata][code]"] = code;
       form["subscription_data[metadata][app]"] = "aurakids";
       form["subscription_data[metadata][src]"] = src;
+      form["subscription_data[metadata][lang]"] = locale === "auto" ? "other" : locale;
       if (camp) form["subscription_data[metadata][camp]"] = camp;
       // 09.12.2026 (Spas): the trial starts with an email only. If no card is
       // added by the end of the trial, the subscription is canceled, nothing is
