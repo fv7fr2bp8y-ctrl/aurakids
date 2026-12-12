@@ -108,7 +108,7 @@ export async function POST(req: NextRequest) {
     const bad = checkChildInput(childName, theme, age);
     if (bad) return NextResponse.json({ error: bad }, { status: 400 });
 
-    const quota = await takeQuota(req, "comic");
+    const quota = await takeQuota(req, "comic", undefined, language);
     if (!quota.ok) return quotaDenied(quota);
     refund = quota.refund;
 

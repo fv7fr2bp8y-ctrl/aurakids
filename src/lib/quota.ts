@@ -26,6 +26,24 @@ const MONTHLY: Partial<Record<QuotaKind, number>> = { story: 30, comic: 6 };
 const TRIAL: Partial<Record<QuotaKind, number>> = { story: 7, comic: 2 };
 // All free traffic together per day: 15 stories (worst case about 3 $ of AI per day).
 const GLOBAL_FREE: Record<QuotaKind, number> = { story: 15, comic: 6, image: 50, tts: 40 };
+// 12.12.2026 (Spas): the pages in other languages (de, en, fr, ru) get their own
+// pool of 5 free stories a day, so Bulgarian traffic can't use up "the first
+// one is free" for a German parent from the ad, and the other way round.
+const GLOBAL_INTL: Record<QuotaKind, number> = { story: 5, comic: 2, image: 20, tts: 15 };
+
+// Which pool a free request belongs to: the page it came from (/de/…, /en/…)
+// or, without a usable Referer, the language the app sent.
+const INTL_PATH = /^\/(de|en|fr|ru)(\/|$)/;
+export function isIntl(req: NextRequest, lang?: unknown): boolean {
+  try {
+    const ref = req.headers.get("referer");
+    if (ref) {
+      const u = new URL(ref);
+      if (u.host === req.nextUrl.host) return INTL_PATH.test(u.pathname);
+    }
+  } catch { /* fall through */ }
+  return typeof lang === "string" && ["de", "en", "fr", "ru"].includes(lang);
+}
 
 const CODE = /^[A-Z0-9-]{8,40}$/;
 const BUCKET = "libraries";
@@ -90,7 +108,7 @@ const DRAFT_MAX = 3;
 
 // Reserve one unit of `kind`. Call right before the paid provider call; call
 // refund() if generation fails so the user isn't charged a unit for nothing.
-export async function takeQuota(req: NextRequest, kind: QuotaKind, draft?: string): Promise<QuotaResult> {
+export async function takeQuota(req: NextRequest, kind: QuotaKind, draft?: string, lang?: unknown): Promise<QuotaResult> {
   const sb = getSupabase();
   // Without storage we can't count. Fail closed for the expensive kinds.
   if (!sb) return kind === "comic" || kind === "story" ? { ok: false, paid: false, scope: "busy" } : { ok: true, paid: false, refund: async () => {} };
@@ -112,7 +130,9 @@ export async function takeQuota(req: NextRequest, kind: QuotaKind, draft?: strin
       ]
     : [
         { path: `limits/${day}/ip-${ipKey(req)}-${kind}.json`, limit: FREE[kind], scope: "free" },
-        { path: `limits/${day}/global-free-${kind}.json`, limit: GLOBAL_FREE[kind], scope: "busy" },
+        isIntl(req, lang)
+          ? { path: `limits/${day}/global-intl-${kind}.json`, limit: GLOBAL_INTL[kind], scope: "busy" as const }
+          : { path: `limits/${day}/global-free-${kind}.json`, limit: GLOBAL_FREE[kind], scope: "busy" as const },
       ];
 
   // A later order from the same form: allowed without touching the daily

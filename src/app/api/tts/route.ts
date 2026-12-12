@@ -133,7 +133,7 @@ export async function POST(req: NextRequest) {
   // (cache hits stay free).
   let quota: QuotaResult | null = null;
   const reserve = async (): Promise<QuotaResult> =>
-    charged ? { ok: true, paid: false, refund: async () => {} } : (quota ??= await takeQuota(req, "tts"));
+    charged ? { ok: true, paid: false, refund: async () => {} } : (quota ??= await takeQuota(req, "tts", undefined, language));
 
   const elKey = process.env.ELEVENLABS_API_KEY;
   const geminiKey = process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY;
