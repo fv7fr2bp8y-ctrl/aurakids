@@ -2,6 +2,13 @@ import AuraLogo from "./AuraLogo";
 import { privacyUrl, termsUrl } from "@/lib/legal";
 import { t } from "@/lib/i18n";
 
+// Two weeks with ONIRA's series about great people, then back to the general
+// link by itself (asked for on 21.12.2026).
+const ONIRA_SERIES_UNTIL = Date.parse("2027-01-05T00:00:00+02:00");
+const oniraLink = () => Date.now() < ONIRA_SERIES_UNTIL
+  ? { href: "https://onira.llc/series/velikite/", text: "ONIRA: всеки ден нов човек, който промени света" }
+  : { href: "https://onira.llc/", text: "ONIRA: уроци и приказки за слушане на български" };
+
 export default function Footer({ lang, onira = false }: { lang: string; onira?: boolean }) {
   return (
     <footer className="py-16 px-6" style={{ background: "#0F0520", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
@@ -26,7 +33,7 @@ export default function Footer({ lang, onira = false }: { lang: string; onira?: 
             it: never on pages the Google Play apps open (Families Policy). */}
         {onira && (
           <p className="text-xs mt-3">
-            <a href="https://onira.llc/" style={{ color: "rgba(255,255,255,0.4)", textDecoration: "underline" }}>ONIRA: уроци и приказки за слушане на български</a>
+            <a href={oniraLink().href} style={{ color: "rgba(255,255,255,0.4)", textDecoration: "underline" }}>{oniraLink().text}</a>
           </p>
         )}
       </div>
