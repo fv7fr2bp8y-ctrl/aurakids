@@ -2,7 +2,7 @@ import AuraLogo from "./AuraLogo";
 import { privacyUrl, termsUrl } from "@/lib/legal";
 import { t } from "@/lib/i18n";
 
-export default function Footer({ lang }: { lang: string }) {
+export default function Footer({ lang, onira = false }: { lang: string; onira?: boolean }) {
   return (
     <footer className="py-16 px-6" style={{ background: "#0F0520", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
       <div className="max-w-5xl mx-auto flex flex-col items-center text-center">
@@ -22,6 +22,13 @@ export default function Footer({ lang }: { lang: string }) {
           <a href={privacyUrl(lang)} style={{ color: "rgba(255,255,255,0.4)", textDecoration: "underline" }}>{t(lang, "privacy")}</a>
           <a href={termsUrl(lang)} style={{ color: "rgba(255,255,255,0.4)", textDecoration: "underline" }}>{lang === "de" ? "Impressum und Bedingungen" : t(lang, "termsLink")}</a>
         </div>
+        {/* Our other site, for parents (21.12.2026). Only where the page asks for
+            it: never on pages the Google Play apps open (Families Policy). */}
+        {onira && (
+          <p className="text-xs mt-3">
+            <a href="https://onira.llc/" style={{ color: "rgba(255,255,255,0.4)", textDecoration: "underline" }}>ONIRA: уроци и приказки за слушане на български</a>
+          </p>
+        )}
       </div>
     </footer>
   );

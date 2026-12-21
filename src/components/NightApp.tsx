@@ -275,7 +275,7 @@ export default function NightApp({ preview, winter, lang = "bg", text = NIKI_TEX
           ))}
         </div>
       </article>
-      <Footer lang={lang} />
+      <Footer lang={lang} onira={lang === "bg" && !store} />
     </main>
   );
 }
